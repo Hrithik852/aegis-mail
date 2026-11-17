@@ -3,8 +3,8 @@ import { Send, X } from 'lucide-react';
 
 const QUICK_DIRECTIONS = [
   'Decline politely — bandwidth full this quarter.',
-  'Accept and schedule a 30-min intro call next week.',
-  'Draft a reply requesting the full data room first.'
+  'Accept and lock a 30-min call next week.',
+  'Request full data room & financials before we meet.'
 ];
 
 export function DelegateToAssistantForm({ onSubmit, onCancel, isSubmitting }) {
@@ -12,22 +12,22 @@ export function DelegateToAssistantForm({ onSubmit, onCancel, isSubmitting }) {
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    onSubmit(note.trim() || 'Handed back to PA for follow-up.');
+    onSubmit(note.trim() || 'Handed back to PA for execution.');
   };
 
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-violet-500/30 space-y-3"
+      className="mt-4 p-4 rounded-xl bg-zinc-950/90 border border-white/[0.09] space-y-3"
     >
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-          Instructions for Your Assistant (PA)
-        </label>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-400">
+          Dispatch Instructions to Assistant
+        </span>
         <button
           type="button"
           onClick={onCancel}
-          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          className="text-zinc-500 hover:text-zinc-300 cursor-pointer"
           aria-label="Cancel delegation"
         >
           <X className="w-4 h-4" />
@@ -40,7 +40,7 @@ export function DelegateToAssistantForm({ onSubmit, onCancel, isSubmitting }) {
             key={preset}
             type="button"
             onClick={() => setNote(preset)}
-            className="text-left text-xs px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-violet-400 transition cursor-pointer"
+            className="text-left text-[11px] px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.07] text-zinc-300 hover:border-indigo-500/40 hover:bg-indigo-500/[0.06] transition cursor-pointer"
           >
             {preset}
           </button>
@@ -51,8 +51,8 @@ export function DelegateToAssistantForm({ onSubmit, onCancel, isSubmitting }) {
         rows={2}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="Tell your PA how to handle this (e.g., 'Push to Friday at 2pm' or 'Ask legal to review section 4')..."
-        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
+        placeholder="Type a quick directive for your PA (e.g., 'Counter at $185M cap' or 'Move dinner to Thursday')..."
+        className="w-full rounded-lg border border-white/[0.09] bg-zinc-900/90 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500/60"
         autoFocus
       />
 
@@ -60,17 +60,17 @@ export function DelegateToAssistantForm({ onSubmit, onCancel, isSubmitting }) {
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition cursor-pointer"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white shadow-sm transition disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
         >
           <Send className="w-3.5 h-3.5" />
-          <span>{isSubmitting ? 'Handing Off...' : 'Send to Assistant'}</span>
+          <span>{isSubmitting ? 'Dispatching...' : 'Hand Off to PA'}</span>
         </button>
       </div>
     </form>

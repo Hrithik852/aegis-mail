@@ -2,7 +2,7 @@ import React from 'react';
 import { ThreadListItem } from './ThreadListItem';
 import { ThreadListSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
-import { Inbox, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 export function ThreadList({
   threads = [],
@@ -26,7 +26,7 @@ export function ThreadList({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+    <div className="flex-1 overflow-y-auto divide-y divide-white/[0.04]">
       {threads.map((thread) => (
         <ThreadListItem
           key={thread._id}
@@ -38,3 +38,5 @@ export function ThreadList({
     </div>
   );
 }
+
+export default ThreadList;

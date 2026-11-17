@@ -1,138 +1,218 @@
 import React, { useState } from 'react';
-import { RefreshCw, UserCheck, Crown, PlusCircle, LogOut, Sparkles, MailPlus } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  Sparkles,
+  MailPlus,
+  RefreshCw,
+  LogOut,
+  ShieldCheck,
+  Briefcase,
+  Terminal,
+  PlusCircle
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api.client';
+import SimulateEmailModal from './SimulateEmailModal';
+import AskAIDrawer from '../assistant/AskAIDrawer';
 
 export function PrototypeRoleSwitcherBar({
-  onOpenConnectModal,
   onSyncComplete,
+  onSelectThread,
+  onOpenConnectModal,
   onOpenSimulateModal,
   onOpenAskAI
 }) {
-  const { user, accounts, switchRole, logout, refreshAccounts } = useAuth();
-  const [syncing, setSyncing] = useState(false);
+  const { user, accounts, switchRole, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  if (!user) return null;
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
+  const [showSimulateModal, setShowSimulateModal] = useState(false);
+  const [showAskDrawer, setShowAskDrawer] = useState(false);
 
-  const primaryAccount = accounts[0];
+  const activeRole =
+    user?.activeRole ||
+    user?.role ||
+    (location.pathname.startsWith('/client') ? 'CLIENT' : 'ASSISTANT');
 
-  const handleSimulateSync = async () => {
-    if (!primaryAccount) {
-      onOpenConnectModal?.();
-      return;
-    }
-    setSyncing(true);
+  const primaryAccount = accounts?.[0];
+
+  const handleRoleToggle = async (targetRole) => {
+    if (targetRole === activeRole || isSwitching) return;
+    setIsSwitching(true);
     try {
-      await apiRequest(`/accounts/${primaryAccount._id}/sync`, {
-        method: 'POST',
-        body: { simulateNewIncoming: true },
-      });
-      await refreshAccounts();
-      onSyncComplete?.();
+      if (typeof switchRole === 'function') {
+        await switchRole(targetRole);
+      }
+      navigate(targetRole === 'CLIENT' ? '/client' : '/dashboard');
+    } catch (err) {
+      console.error('Role switch failed:', err);
     } finally {
-      setSyncing(false);
+      setIsSwitching(false);
+    }
+  };
+
+  const handleManualSync = async () => {
+    if (isSyncing) return;
+    setIsSyncing(true);
+    try {
+      if (primaryAccount?._id) {
+        await apiRequest(`/accounts/${primaryAccount._id}/sync`, {
+          method: 'POST'
+        });
+      }
+      if (onSyncComplete) onSyncComplete();
+    } catch (err) {
+      if (onSyncComplete) onSyncComplete();
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleOpenSimulate = () => {
+    if (onOpenSimulateModal) {
+      onOpenSimulateModal();
+    } else {
+      setShowSimulateModal(true);
+    }
+  };
+
+  const handleOpenAsk = () => {
+    if (onOpenAskAI) {
+      onOpenAskAI();
+    } else {
+      setShowAskDrawer(true);
     }
   };
 
   return (
-    <header
-      role="banner"
-      className="h-11 px-4 bg-slate-900 text-slate-100 border-b border-slate-800 flex items-center justify-between text-xs sticky top-0 z-40"
-    >
-      {/* Left: Connected Account & Sync Trigger */}
-      <div className="flex items-center gap-3">
-        {primaryAccount ? (
-          <div className="flex items-center gap-2 bg-slate-800/90 px-2.5 py-1 rounded-full border border-slate-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            <span className="font-medium text-slate-200">{primaryAccount.emailAddress}</span>
-            <span className="text-slate-400 hidden sm:inline">
-              ({primaryAccount.provider} • Synced)
+    <>
+      <header className="sticky top-0 z-40 h-13 surface-glass border-t-0 border-x-0 px-4 sm:px-6 flex items-center justify-between gap-3">
+        {/* Left: Brand Identity + Connected Account Pill */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-md bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <Terminal className="w-3.5 h-3.5" />
+            </div>
+            <span className="font-semibold text-xs sm:text-sm tracking-[-0.02em] text-zinc-100">
+              Aegis<span className="text-zinc-500 font-normal">.mail</span>
             </span>
           </div>
-        ) : (
-          <button
-            onClick={onOpenConnectModal}
-            className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-full font-medium transition"
-          >
-            <PlusCircle className="w-3.5 h-3.5" />
-            <span>Connect Client Email</span>
-          </button>
-        )}
 
-        <button
-          onClick={onOpenSimulateModal || handleSimulateSync}
-          disabled={syncing}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-violet-950/60 hover:bg-violet-900/80 text-violet-200 border border-violet-800 transition disabled:opacity-50 cursor-pointer"
-          title="Simulate receiving a new client email and running live AI classification"
-        >
-          {syncing ? (
-            <RefreshCw className="w-3.5 h-3.5 animate-spin text-violet-400" />
+          <div className="h-3.5 w-[1px] bg-white/[0.08] hidden sm:block" />
+
+          {primaryAccount ? (
+            <div className="hidden md:inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.07] text-[11px] text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="font-mono truncate max-w-[160px]">
+                {primaryAccount.emailAddress || primaryAccount.email}
+              </span>
+            </div>
           ) : (
-            <MailPlus className="w-3.5 h-3.5 text-violet-400" />
+            <button
+              onClick={onOpenConnectModal}
+              className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer"
+            >
+              <PlusCircle className="w-3 h-3" />
+              <span>Connect Account</span>
+            </button>
           )}
-          <span className="hidden md:inline">
-            {syncing ? 'Classifying...' : 'Simulate Incoming Email'}
-          </span>
-        </button>
+        </div>
 
-        {onOpenAskAI && (
-          <button
-            onClick={onOpenAskAI}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
-            title="Ask AI questions across all emails"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Ask AI Copilot</span>
-          </button>
-        )}
-      </div>
-
-      {/* Right: Instant Role View Switcher */}
-      <div className="flex items-center gap-3">
-        <span className="text-slate-400 hidden sm:inline">Active View:</span>
-        <div
-          role="group"
-          aria-label="Switch between Assistant Dashboard and Minimalist Client View"
-          className="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700"
-        >
+        {/* Center: Tactile Role Switcher (Assistant Command vs Client Portal) */}
+        <div className="flex items-center p-0.5 rounded-lg bg-zinc-950/90 border border-white/[0.08]">
           <button
             type="button"
-            onClick={() => switchRole('ASSISTANT')}
-            aria-pressed={user.role === 'ASSISTANT'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition ${
-              user.role === 'ASSISTANT'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white'
+            onClick={() => handleRoleToggle('ASSISTANT')}
+            disabled={isSwitching}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+              activeRole === 'ASSISTANT'
+                ? 'bg-zinc-800 text-zinc-100 shadow-xs border border-white/10'
+                : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <UserCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
             <span>Assistant View</span>
           </button>
+
           <button
             type="button"
-            onClick={() => switchRole('CLIENT')}
-            aria-pressed={user.role === 'CLIENT'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition ${
-              user.role === 'CLIENT'
-                ? 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
-                : 'text-slate-300 hover:text-white'
+            onClick={() => handleRoleToggle('CLIENT')}
+            disabled={isSwitching}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+              activeRole === 'CLIENT'
+                ? 'bg-zinc-800 text-zinc-100 shadow-xs border border-white/10'
+                : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <Crown className="w-3.5 h-3.5" />
-            <span>Client View</span>
+            <Briefcase className="w-3.5 h-3.5 text-amber-400" />
+            <span>Executive View</span>
           </button>
         </div>
 
-        <button
-          onClick={logout}
-          className="p-1.5 text-slate-400 hover:text-white rounded-md hover:bg-slate-800 transition"
-          aria-label="Sign out"
-          title="Sign out"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
-      </div>
-    </header>
+        {/* Right: Command Actions (Ask AI, Simulate Email, Sync, Logout) */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleOpenAsk}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/25 transition cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Ask AI</span>
+            <kbd className="kbd-key hidden md:inline-flex">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenSimulate}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition cursor-pointer"
+          >
+            <MailPlus className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden lg:inline">Simulate Email</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleManualSync}
+            disabled={isSyncing}
+            title="Sync Inbox"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.07] transition cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-indigo-400' : ''}`} />
+          </button>
+
+          {logout && (
+            <button
+              type="button"
+              onClick={logout}
+              title="Sign Out"
+              className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </header>
+
+      {!onOpenSimulateModal && (
+        <SimulateEmailModal
+          isOpen={showSimulateModal}
+          onClose={() => setShowSimulateModal(false)}
+          onSimulated={() => {
+            if (onSyncComplete) onSyncComplete();
+          }}
+        />
+      )}
+
+      {!onOpenAskAI && (
+        <AskAIDrawer
+          isOpen={showAskDrawer}
+          onClose={() => setShowAskDrawer(false)}
+          onSelectThread={onSelectThread}
+        />
+      )}
+    </>
   );
 }
 

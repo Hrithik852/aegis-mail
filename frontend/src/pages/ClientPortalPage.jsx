@@ -6,7 +6,6 @@ import PrototypeRoleSwitcherBar from '../components/layout/PrototypeRoleSwitcher
 import ClientWelcomeHeader from '../components/client/ClientWelcomeHeader';
 import ClientDecisionCard from '../components/client/ClientDecisionCard';
 import ClientThreadDrawer from '../components/client/ClientThreadDrawer';
-import SimulateEmailModal from '../components/layout/SimulateEmailModal';
 import EmptyState from '../components/ui/EmptyState';
 
 export function ClientPortalPage({ onOpenConnectModal }) {
@@ -17,7 +16,6 @@ export function ClientPortalPage({ onOpenConnectModal }) {
   const [error, setError] = useState(null);
   const [inspectThreadId, setInspectThreadId] = useState(null);
   const [toast, setToast] = useState(null);
-  const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -53,7 +51,6 @@ export function ClientPortalPage({ onOpenConnectModal }) {
   }, [fetchClientFeed]);
 
   const handleMarkHandled = async (threadId) => {
-    // Optimistic removal
     setThreads((prev) => prev.filter((t) => t._id !== threadId));
     setStats((prev) => ({
       needInputCount: Math.max(0, prev.needInputCount - 1),
@@ -65,7 +62,7 @@ export function ClientPortalPage({ onOpenConnectModal }) {
         method: 'PATCH',
         body: JSON.stringify({ action: 'MARK_HANDLED' })
       });
-      showToast('Marked as handled and removed from your queue.');
+      showToast('Marked as handled and cleared from your briefing.');
     } catch (err) {
       fetchClientFeed();
       setError(err.message || 'Could not mark thread handled.');
@@ -87,7 +84,7 @@ export function ClientPortalPage({ onOpenConnectModal }) {
           clientNote
         })
       });
-      showToast('Handed back to your Assistant with instructions.');
+      showToast('Dispatched to Assistant with your instructions.');
     } catch (err) {
       fetchClientFeed();
       setError(err.message || 'Could not delegate thread.');
@@ -95,23 +92,23 @@ export function ClientPortalPage({ onOpenConnectModal }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
       <PrototypeRoleSwitcherBar
-        onOpenConnectModal={onOpenConnectModal}
         onSyncComplete={fetchClientFeed}
-        onOpenSimulateModal={() => setIsSimulateModalOpen(true)}
+        onSelectThread={(id) => setInspectThreadId(id)}
+        onOpenConnectModal={onOpenConnectModal}
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
+        <div className="fixed bottom-5 right-5 z-50 surface-glass flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-zinc-100 text-xs font-medium shadow-2xl">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toast}</span>
         </div>
       )}
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <ClientWelcomeHeader
-          userName={user?.name || 'Executive'}
+          userName={user?.name || 'Elena'}
           needInputCount={stats.needInputCount}
           handledByPACount={stats.handledByPACount}
           onRefresh={fetchClientFeed}
@@ -119,7 +116,7 @@ export function ClientPortalPage({ onOpenConnectModal }) {
         />
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm">
+          <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
             {error}
           </div>
         )}
@@ -129,17 +126,17 @@ export function ClientPortalPage({ onOpenConnectModal }) {
             {[1, 2].map((n) => (
               <div
                 key={n}
-                className="h-48 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 animate-pulse"
+                className="h-44 rounded-xl surface-card p-6 animate-pulse"
               />
             ))}
           </div>
         ) : threads.length === 0 ? (
           <EmptyState
-            title="You're at Inbox Zero"
-            description="No emails require your direct input right now. Your Assistant and AI Triage are handling the rest."
+            title="Zero Executive Bottlenecks"
+            description="No threads require your personal decision right now. Your Assistant and AI Triage have the inbox under control."
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {threads.map((thread) => (
               <ClientDecisionCard
                 key={thread._id}
@@ -156,12 +153,6 @@ export function ClientPortalPage({ onOpenConnectModal }) {
       <ClientThreadDrawer
         threadId={inspectThreadId}
         onClose={() => setInspectThreadId(null)}
-      />
-
-      <SimulateEmailModal
-        isOpen={isSimulateModalOpen}
-        onClose={() => setIsSimulateModalOpen(false)}
-        onSimulated={fetchClientFeed}
       />
     </div>
   );

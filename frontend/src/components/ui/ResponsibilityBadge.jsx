@@ -1,45 +1,51 @@
 import React from 'react';
-import { Sparkles, Crown, CheckCircle2, HelpCircle } from 'lucide-react';
 
 const BADGE_CONFIG = {
-  ASSISTANT_TO_REPLY: {
-    label: 'Assistant to Reply',
-    icon: Sparkles,
-    classes:
-      'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800',
-  },
   CLIENT_TO_REPLY: {
-    label: 'Client to Reply',
-    icon: Crown,
-    classes:
-      'bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800',
+    label: 'Client Decision',
+    dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]',
+    chip: 'bg-amber-500/[0.08] border-amber-500/25 text-amber-200'
   },
-  NO_REPLY_NEEDED: {
-    label: 'No Reply Needed',
-    icon: CheckCircle2,
-    classes:
-      'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800',
+  ASSISTANT_TO_REPLY: {
+    label: 'PA to Reply',
+    dot: 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.7)]',
+    chip: 'bg-indigo-500/[0.08] border-indigo-500/25 text-indigo-200'
   },
   NEEDS_REVIEW: {
     label: 'Needs Review',
-    icon: HelpCircle,
-    classes:
-      'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800',
+    dot: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.7)]',
+    chip: 'bg-rose-500/[0.08] border-rose-500/25 text-rose-200'
   },
+  NO_REPLY_NEEDED: {
+    label: 'FYI / No Reply',
+    dot: 'bg-emerald-400',
+    chip: 'bg-white/[0.04] border-white/[0.08] text-zinc-400'
+  }
 };
 
-export function ResponsibilityBadge({ responsibility, size = 'sm' }) {
-  const config = BADGE_CONFIG[responsibility] || BADGE_CONFIG.NEEDS_REVIEW;
-  const Icon = config.icon;
+export function ResponsibilityBadge({
+  responsibility,
+  value,
+  status,
+  size = 'sm',
+  className = ''
+}) {
+  const key = responsibility || value || status || 'NEEDS_REVIEW';
+  const cfg = BADGE_CONFIG[key] || BADGE_CONFIG.NEEDS_REVIEW;
+
+  const sizeClasses =
+    size === 'lg'
+      ? 'px-2.5 py-1 text-xs gap-2'
+      : 'px-2 py-0.5 text-[11px] gap-1.5';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-medium border rounded-full ${
-        size === 'sm' ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-xs'
-      } ${config.classes}`}
+      className={`inline-flex items-center font-medium rounded-md border tracking-[-0.01em] shrink-0 ${cfg.chip} ${sizeClasses} ${className}`}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{config.label}</span>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
+      <span>{cfg.label}</span>
     </span>
   );
 }
+
+export default ResponsibilityBadge;

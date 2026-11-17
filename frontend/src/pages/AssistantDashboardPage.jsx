@@ -89,11 +89,12 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-slate-100 dark:bg-slate-950 overflow-hidden font-sans">
+    <div className="flex flex-col h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
       {/* Global Top Evaluator Bar: Role Switcher & Account Sync */}
       <PrototypeRoleSwitcherBar
         onOpenConnectModal={onOpenConnectModal}
         onSyncComplete={handleSyncComplete}
+        onSelectThread={(id) => setSelectedThreadId(id)}
         onOpenSimulateModal={() => setIsSimulateModalOpen(true)}
         onOpenAskAI={() => setIsAskAIOpen(true)}
       />
@@ -101,7 +102,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
       {/* Main 3-Pane Responsive Layout */}
       <div className="flex-1 grid grid-cols-12 overflow-hidden">
         {/* PANE 1: Navigation & Segments Sidebar (col-span-2) */}
-        <div className="col-span-12 md:col-span-3 lg:col-span-2 h-full overflow-hidden">
+        <div className="col-span-12 md:col-span-3 lg:col-span-2 h-full overflow-hidden border-r border-white/[0.08]">
           <SegmentSidebar
             currentFilter={filter}
             onSelectFilter={setFilter}
@@ -111,7 +112,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
         </div>
 
         {/* PANE 2: Metrics Strip + Filterable Thread Feed (col-span-4) */}
-        <div className="col-span-12 md:col-span-4 lg:col-span-4 h-full border-r border-slate-200 dark:border-slate-800 flex flex-col bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="col-span-12 md:col-span-4 lg:col-span-4 h-full border-r border-white/[0.08] flex flex-col bg-[#0c0c0f] overflow-hidden">
           {/* Top KPI Metrics Strip */}
           <DashboardMetricsStrip metrics={metrics} onFilterClick={handleMetricClick} />
 
@@ -142,7 +143,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
         </div>
 
         {/* PANE 3: Active Thread Inspector & AI Composer (col-span-6) */}
-        <div className="hidden md:flex md:col-span-5 lg:col-span-6 h-full flex-col bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="hidden md:flex md:col-span-5 lg:col-span-6 h-full flex-col bg-[#09090b] overflow-hidden">
           <ThreadInspector
             thread={activeThread}
             messages={activeMessages}

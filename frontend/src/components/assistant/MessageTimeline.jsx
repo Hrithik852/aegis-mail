@@ -43,18 +43,18 @@ export function MessageTimeline({ messages = [] }) {
 
           const roleBadgeClasses =
             msg.sentByRole === 'ASSISTANT'
-              ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+              ? 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20'
               : msg.sentByRole === 'CLIENT'
-              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+              ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
+              : 'bg-white/[0.04] text-zinc-400 border border-white/[0.08]';
 
           return (
             <div
               key={msg._id || index}
               className={`rounded-xl border transition ${
                 isLatest
-                  ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40'
+                  ? 'border-white/[0.12] bg-white/[0.04] shadow-xs'
+                  : 'border-white/[0.06] bg-white/[0.015]'
               }`}
             >
               {/* Message Header */}
@@ -63,43 +63,43 @@ export function MessageTimeline({ messages = [] }) {
                 className="p-3 flex items-center justify-between cursor-pointer select-none"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-xs font-semibold text-zinc-300 shrink-0">
                     {msg.sender?.name ? msg.sender.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="text-xs font-semibold text-zinc-200">
                         {msg.sender?.name || 'Unknown'}
                       </span>
-                      <span className="text-[10px] text-slate-400">&lt;{msg.sender?.email}&gt;</span>
+                      <span className="text-[10px] text-zinc-500">&lt;{msg.sender?.email}&gt;</span>
                       <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase ${roleBadgeClasses}`}
+                        className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-medium uppercase ${roleBadgeClasses}`}
                       >
                         {msg.sentByRole || 'EXTERNAL'}
                       </span>
                     </div>
                     {!isExpanded && (
-                      <p className="text-[11px] text-slate-400 truncate max-w-md mt-0.5">
-                        {msg.bodyPlain?.substring(0, 80)}...
+                      <p className="text-[11px] text-zinc-500 truncate max-w-md mt-0.5">
+                        {msg.bodyPlain?.substring(0, 80) || msg.body?.substring(0, 80)}...
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-400">{dateStr}</span>
+                  <span className="font-mono text-[10.5px] text-zinc-500">{dateStr}</span>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                    <ChevronUp className="w-4 h-4 text-zinc-500" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-zinc-500" />
                   )}
                 </div>
               </div>
 
               {/* Message Body (Expanded) */}
               {isExpanded && (
-                <div className="px-4 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
-                  {msg.bodyPlain}
+                <div className="px-4 pb-4 pt-2 border-t border-white/[0.06] text-xs text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">
+                  {msg.bodyPlain || msg.body}
                 </div>
               )}
             </div>

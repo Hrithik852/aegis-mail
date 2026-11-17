@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertCircle,
-  Check,
-  Forward,
-  Eye,
-  Calendar
-} from 'lucide-react';
+import { Check, CornerUpRight, ArrowUpRight, Calendar } from 'lucide-react';
 import SegmentChip from '../ui/SegmentChip';
 import DelegateToAssistantForm from './DelegateToAssistantForm';
 
@@ -39,7 +33,12 @@ export function ClientDecisionCard({
     thread.from?.email ||
     '';
 
-  const extractedEvent = triage.extractedEvent || (triage.extractedEvents && triage.extractedEvents[0]);
+  const rawConfidence = triage.confidence ?? triage.confidenceScore;
+  const confidencePct = rawConfidence
+    ? `${Math.round(rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence)}%`
+    : null;
+
+  const extractedEvent = triage.extractedEvent || triage.extractedEvents?.[0];
 
   const handleMarkDone = async () => {
     setBusyAction('MARK_HANDLED');
@@ -61,101 +60,104 @@ export function ClientDecisionCard({
   };
 
   return (
-    <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition">
-      {/* Top Meta Row */}
+    <article className="surface-card rounded-xl p-5 sm:p-6 relative overflow-hidden group">
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {primarySender}
-          </span>
-          {primaryEmail && <span>({primaryEmail})</span>}
-          <span>•</span>
-          <span>
-            {new Date(thread.lastMessageAt || thread.updatedAt || Date.now()).toLocaleDateString(
-              undefined,
-              { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
-            )}
-          </span>
+        <div className="flex items-center gap-2 text-xs">
+          <div className="w-5 h-5 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-[10px] font-medium text-zinc-300">
+            {primarySender.charAt(0).toUpperCase()}
+          </div>
+          <span className="font-medium text-zinc-200">{primarySender}</span>
+          {primaryEmail && (
+            <span className="text-zinc-500 hidden sm:inline">{primaryEmail}</span>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {segments.map((seg) => (
             <SegmentChip key={seg} segment={seg} />
           ))}
+          {confidencePct && (
+            <span className="font-mono text-[11px] text-zinc-500 px-1.5 py-0.5 rounded bg-white/[0.02]">
+              AI {confidencePct}
+            </span>
+          )}
+          <span className="font-mono text-[11px] text-zinc-500">
+            {new Date(thread.lastMessageAt || thread.updatedAt || Date.now()).toLocaleDateString(
+              'en-US',
+              { month: 'short', day: 'numeric' }
+            )}
+          </span>
         </div>
       </div>
 
-      {/* Subject */}
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">
+      <h2 className="text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-zinc-100 mb-2">
         {thread.subject}
       </h2>
 
-      {/* AI Executive Summary */}
-      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+      <p className="text-[13.5px] text-zinc-400 leading-relaxed mb-4">
         {summary}
       </p>
 
-      {/* Why Your Reply Is Needed Callout */}
-      <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 mb-4 flex items-start gap-3">
-        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <span className="font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider block mb-0.5">
-            Why Your Input Is Needed
-          </span>
-          <span className="text-amber-900/90 dark:text-amber-200/90">
-            {whyClientNeeded}
-          </span>
+      <div className="pl-3.5 py-1.5 border-l-2 border-amber-400/70 bg-gradient-to-r from-amber-500/[0.06] to-transparent rounded-r-lg mb-4">
+        <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-amber-400/90 mb-0.5">
+          Why Your Decision Is Needed
         </div>
+        <p className="text-xs text-zinc-200 leading-relaxed">
+          {whyClientNeeded}
+        </p>
       </div>
 
-      {/* Extracted Meeting / Calendar Pill if present */}
       {extractedEvent?.title && (
-        <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-medium">
-          <Calendar className="w-3.5 h-3.5" />
-          <span>
-            Proposed Event: <strong>{extractedEvent.title}</strong>
-            {extractedEvent.startTime
-              ? ` (${new Date(extractedEvent.startTime).toLocaleString()})`
-              : ''}
-          </span>
+        <div className="mb-4 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-500/[0.08] border border-indigo-500/20 text-indigo-300 text-xs">
+          <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+          <span>{extractedEvent.title}</span>
+          {extractedEvent.startTime && (
+            <span className="font-mono text-[11px] text-indigo-300/70">
+              • {new Date(extractedEvent.startTime).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
         </div>
       )}
 
-      {/* Action Bar */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-3.5 mt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleMarkDone}
             disabled={Boolean(busyAction)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition disabled:opacity-50 cursor-pointer"
           >
-            <Check className="w-4 h-4" />
-            <span>{busyAction === 'MARK_HANDLED' ? 'Marking...' : 'Mark Handled'}</span>
+            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>{busyAction === 'MARK_HANDLED' ? 'Resolving...' : 'Mark Handled'}</span>
+            <kbd className="px-1 py-0.5 text-[10px] font-mono bg-zinc-900/10 text-zinc-700 rounded">
+              E
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={() => setShowDelegateForm((prev) => !prev)}
             disabled={Boolean(busyAction)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-violet-500/30 bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 border border-white/[0.08] transition disabled:opacity-50 cursor-pointer"
           >
-            <Forward className="w-4 h-4" />
-            <span>Hand Off to PA</span>
+            <CornerUpRight className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Delegate to PA</span>
+            <kbd className="kbd-key">D</kbd>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => onInspectThread(thread._id)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer"
         >
-          <Eye className="w-3.5 h-3.5" />
-          <span>Read Original Thread</span>
+          <span>Inspect thread</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Inline Delegation Note Drawer */}
       {showDelegateForm && (
         <DelegateToAssistantForm
           onSubmit={handleDelegateSubmit}

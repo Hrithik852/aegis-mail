@@ -52,26 +52,26 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-xs">
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-950 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
+      <div className="relative w-full max-w-md bg-[#0c0c0f] h-full shadow-2xl border-l border-white/[0.08] flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-violet-600/10 flex items-center justify-center text-violet-600 dark:text-violet-400">
+            <div className="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-semibold text-zinc-100">
                 Ask Inbox Copilot
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="font-mono text-[10px] text-zinc-500">
                 Natural language Q&A across all triaged threads
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04] cursor-pointer"
             aria-label="Close Ask AI Drawer"
           >
             <X className="w-4 h-4" />
@@ -82,7 +82,7 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {history.length === 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-500">
                 Try asking:
               </p>
               {SAMPLE_QUESTIONS.map((sample) => (
@@ -90,7 +90,7 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
                   key={sample}
                   type="button"
                   onClick={() => handleAsk(sample)}
-                  className="w-full text-left text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 bg-slate-50/60 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                  className="w-full text-left text-xs p-3 rounded-xl border border-white/[0.07] hover:border-indigo-500/50 bg-white/[0.02] hover:bg-indigo-500/[0.04] text-zinc-300 transition cursor-pointer"
                 >
                   "{sample}"
                 </button>
@@ -108,8 +108,8 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
               <div
                 className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs leading-relaxed whitespace-pre-line ${
                   item.role === 'user'
-                    ? 'bg-violet-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-zinc-900 text-zinc-200 border border-white/[0.08]'
                 }`}
               >
                 {item.text}
@@ -125,7 +125,7 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
                         if (onSelectThread) onSelectThread(t._id);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-500/10 border border-violet-500/20 text-[11px] font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20 cursor-pointer"
                     >
                       <span className="truncate max-w-[180px]">{t.subject}</span>
                       <ArrowUpRight className="w-3 h-3 shrink-0" />
@@ -137,8 +137,8 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
           ))}
 
           {loading && (
-            <div className="text-xs text-slate-400 animate-pulse">
-              Analyzing workspace threads...
+            <div className="font-mono text-xs text-zinc-500 animate-pulse">
+              Analyzing workspace threads with Gemini...
             </div>
           )}
         </div>
@@ -149,19 +149,19 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
             e.preventDefault();
             handleAsk();
           }}
-          className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2"
+          className="p-4 border-t border-white/[0.07] flex items-center gap-2"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask anything about your inbox..."
-            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="flex-1 rounded-xl border border-white/[0.09] bg-zinc-950/80 px-3.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
           />
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="p-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white disabled:opacity-50 cursor-pointer"
+            className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 cursor-pointer"
             aria-label="Send question"
           >
             <Send className="w-4 h-4" />

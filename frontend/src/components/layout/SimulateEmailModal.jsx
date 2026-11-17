@@ -62,18 +62,20 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#101014] p-6 shadow-2xl relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
+
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <MailPlus className="w-5 h-5 text-violet-500" />
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <MailPlus className="w-5 h-5 text-indigo-400" />
+            <h2 className="text-base font-semibold text-zinc-100">
               Simulate Incoming Email (Live AI Triage)
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            className="text-zinc-500 hover:text-zinc-300 cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -82,7 +84,7 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
 
         {/* 1-Click Scenario Presets */}
         <div className="mb-4">
-          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
             1-Click Demo Presets
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -91,7 +93,7 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
                 key={p.label}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-violet-500 transition cursor-pointer"
+                className="text-xs px-2.5 py-1 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:border-indigo-500/50 hover:bg-indigo-500/[0.06] transition cursor-pointer"
               >
                 {p.label}
               </button>
@@ -100,7 +102,7 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
         </div>
 
         {error && (
-          <div className="mb-3 p-2.5 rounded-lg bg-rose-500/10 text-rose-600 text-xs">
+          <div className="mb-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
             {error}
           </div>
         )}
@@ -108,7 +110,7 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Sender Name
               </label>
               <input
@@ -116,11 +118,11 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
+                className="w-full rounded-lg border border-white/[0.09] bg-zinc-950/80 px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
                 Sender Email
               </label>
               <input
@@ -128,13 +130,13 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
                 value={senderEmail}
                 onChange={(e) => setSenderEmail(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
+                className="w-full rounded-lg border border-white/[0.09] bg-zinc-950/80 px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
               Subject Line
             </label>
             <input
@@ -142,12 +144,12 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg border border-white/[0.09] bg-zinc-950/80 px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-400 mb-1">
               Email Body
             </label>
             <textarea
@@ -155,7 +157,7 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               required
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-xs text-slate-900 dark:text-slate-100"
+              className="w-full rounded-lg border border-white/[0.09] bg-zinc-950/80 p-3 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500 leading-relaxed font-sans"
             />
           </div>
 
@@ -163,14 +165,14 @@ export function SimulateEmailModal({ isOpen, onClose, onSimulated }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{submitting ? 'Triaging with Gemini...' : 'Inject & Run AI Triage'}</span>
