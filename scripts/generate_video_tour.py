@@ -18,7 +18,7 @@ os.makedirs(AUDIO_DIR, exist_ok=True)
 
 # High-naturalness V2 Multilingual Neural Voice
 VOICE = "en-US-BrianMultilingualNeural"
-RATE = "+14%"
+RATE = "+10%"
 
 CURSOR_INIT_JS = """
 window.__initFakeCursor = function() {
@@ -32,7 +32,7 @@ window.__initFakeCursor = function() {
             100% { transform: scale(2.6); opacity: 0; }
         }
         .cursor-animating {
-            animation: cursor-click-wave 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: cursor-click-wave 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     `;
     document.head.appendChild(style);
@@ -88,7 +88,7 @@ class SmoothCursor:
         self.page.evaluate(CURSOR_INIT_JS)
         self.page.evaluate(f"window.__moveFakeCursor({self.x}, {self.y})")
 
-    def move_to(self, target_x, target_y, duration=0.22, steps=12):
+    def move_to(self, target_x, target_y, duration=0.28, steps=14):
         self.init()
         start_x, start_y = self.x, self.y
         step_delay = duration / steps
@@ -105,9 +105,9 @@ class SmoothCursor:
     def click_at(self, target_x, target_y):
         self.move_to(target_x, target_y)
         self.page.evaluate("window.__pulseFakeCursor()")
-        time.sleep(0.08)
+        time.sleep(0.10)
         self.page.mouse.click(target_x, target_y)
-        time.sleep(0.08)
+        time.sleep(0.12)
 
     def click_element(self, selector, offset_x=0, offset_y=0):
         self.init()
@@ -122,7 +122,7 @@ class SmoothCursor:
         self.click_at(center_x, center_y)
         return True
 
-    def hover_element(self, selector, duration=0.2):
+    def hover_element(self, selector, duration=0.28):
         self.init()
         elem = self.page.query_selector(selector)
         if not elem:
@@ -141,66 +141,74 @@ SCENES = [
         "id": "scene_1",
         "tag": "OVERVIEW",
         "title": "Aegis.mail Command Center",
-        "subtitle": "Obsidian Glass UI • Executive Triage Platform",
+        "subtitle": "Obsidian Glass UI • Executive Triage & Delegation Engine",
         "narration": (
-            "This is Aegis dot mail: an intelligent command center built to eliminate executive email overload "
-            "and give personal assistants superpower triage tools. Let's jump straight in."
+            "Welcome to Aegis dot mail. High-growth executives often receive hundreds of emails every single day, "
+            "but only a small fraction truly require their personal decision. Aegis solves this by combining automated "
+            "Gemini triage with seamless bi-directional delegation between executives and personal assistants. "
+            "Let us step inside the workspace."
         ),
         "run": "run_scene_1"
     },
     {
         "id": "scene_2",
         "tag": "AI QUEUES",
-        "title": "Automated Reply Queues",
-        "subtitle": "Gemini categorizes PA workflows vs. executive bottlenecks",
+        "title": "Reply Responsibility Queues",
+        "subtitle": "Automated separation of operational workflows vs. executive bottlenecks",
         "narration": (
-            "Incoming emails are instantly sorted by Gemini into dedicated queues: "
-            "PA to Reply for operational correspondence, Client to Reply for executive sign-offs, "
-            "and Needs Review for sensitive communications. Notice the clean, de-congested layout."
+            "We begin in the Assistant Command Center. On the left, incoming messages are automatically sorted "
+            "into responsibility queues. Routine scheduling and logistics go to PA to Reply. True executive bottlenecks "
+            "route to Client to Reply. Ambiguous tone lands in Needs Review, while transactional receipts go to No Reply Needed."
         ),
         "run": "run_scene_2"
     },
     {
         "id": "scene_3",
-        "tag": "METRICS & CALENDAR",
-        "title": "Live KPIs & Calendar Extraction",
-        "subtitle": "AI detects meeting requests, dates, and call links",
+        "tag": "TELEMETRY & CALENDAR",
+        "title": "Workload Telemetry & Calendar Detection",
+        "subtitle": "Real-time KPIs, meeting extraction, and amber bottleneck callouts",
         "narration": (
-            "At the top, single-line telemetry pills track workload in real time, "
-            "while background triage automatically extracts meeting invitations, dates, and video links with zero manual effort."
+            "In our middle feed, single-line telemetry pills track workload in real time. "
+            "Clicking on Meetings opens an unclipped overview of appointments and video call links extracted directly from email bodies. "
+            "Selecting a thread reveals Gemini's full telemetry, including confidence score, urgency rating, "
+            "and an amber callout explaining the exact executive bottleneck."
         ),
         "run": "run_scene_3"
     },
     {
         "id": "scene_4",
-        "tag": "TELEMETRY",
-        "title": "Thread Inspector & Bottleneck Reasoning",
-        "subtitle": "Transparent AI confidence, urgency, and executive input flags",
+        "tag": "AI DRAFTING",
+        "title": "Multi-Tone AI Reply Composer & Copilot",
+        "subtitle": "Pre-tuned executive drafting and natural language inbox Q&A",
         "narration": (
-            "Selecting any thread reveals Gemini's reasoning, confidence score, "
-            "and this amber callout explaining exactly why executive sign-off is required."
+            "Beneath the message timeline is the AI Reply Composer. Assistants can choose pre-tuned tones "
+            "like Warm and Diplomatic or Concise Executive to generate tailored draft responses in seconds. "
+            "Plus, with the Ask AI copilot, assistants can query the entire inbox in natural language with clickable citations."
         ),
         "run": "run_scene_4"
     },
     {
         "id": "scene_5",
-        "tag": "AI DRAFTING",
-        "title": "Multi-Tone AI Drafting & Live Simulator",
-        "subtitle": "Pre-tuned tones, instant drafts, and live email injection",
+        "tag": "EXECUTIVE PORTAL",
+        "title": "Minimalist Executive Client Portal",
+        "subtitle": "Zero-clutter executive briefing surfacing only true bottlenecks",
         "narration": (
-            "Assistants can generate tailored draft replies in seconds across executive tones, "
-            "while our email simulator lets you test live ingestion in real time."
+            "Now, let us switch to the most transformative part of Aegis: the Executive Client Portal. "
+            "When the CEO logs in, there is zero clutter. The executive briefing header instantly confirms that "
+            "routine correspondence is being handled by the assistant, surfacing only the few critical items "
+            "that strictly require executive sign-off."
         ),
         "run": "run_scene_5"
     },
     {
         "id": "scene_6",
-        "tag": "EXECUTIVE VIEW",
-        "title": "Minimalist Client Portal & 1-Click Delegation",
-        "subtitle": "Distraction-free executive briefing with instant handoff",
+        "tag": "DELEGATION FLOW",
+        "title": "Executive Decision Cards & 1-Click Handoff",
+        "subtitle": "Clear AI summaries, proposed times, and quick direction chips",
         "narration": (
-            "Toggling to the Executive View reveals a distraction-free portal. "
-            "CEOs only see high-stakes decisions, and can delegate them back with instructions in one click."
+            "Each bottleneck appears as an actionable decision card, complete with an AI executive summary and calendar details. "
+            "Instead of writing long emails, the executive can resolve the issue immediately, or delegate it back to their assistant "
+            "with a single click using quick direction chips like Approve and confirm time, with optional custom guidance."
         ),
         "run": "run_scene_6"
     },
@@ -210,8 +218,9 @@ SCENES = [
         "title": "Executive Email Superpowers",
         "subtitle": "Bi-directional delegation loop closed seamlessly",
         "narration": (
-            "Aegis dot mail eliminates executive inbox fatigue while giving personal assistants "
-            "superpower triage tools. Thank you for watching."
+            "Back in the Assistant View, the feedback loop closes seamlessly. The executive's instructions appear directly "
+            "on the timeline, and the AI composer automatically factors in that direction to craft the perfect reply. "
+            "Aegis dot mail eliminates executive inbox fatigue while empowering personal assistants. Thank you for watching."
         ),
         "run": "run_scene_7"
     }
@@ -276,92 +285,118 @@ def update_hud(page, scene_idx, scene):
     """
     page.evaluate(script)
 
-# Snappy, natural scene actions
+# Detailed, natural scene actions
 def run_scene_1(page, cursor, duration):
-    cursor.move_to(960, 480, duration=0.3)
+    cursor.move_to(960, 480, duration=0.4)
+    time.sleep(0.3)
     cursor.click_element('text=Launch Instant Demo Workspace')
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(2000)
     cursor.init()
-    cursor.move_to(550, 320, duration=0.3)
-    remaining = max(0.5, duration - 2.2)
+    cursor.move_to(550, 320, duration=0.4)
+    remaining = max(0.5, duration - 3.2)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_2(page, cursor, duration):
     cursor.init()
     queues = ['PA to Reply', 'Client to Reply', 'Needs Review', 'All Inbox']
-    step_time = (duration - 0.8) / len(queues)
+    step_time = (duration - 1.2) / len(queues)
     for name in queues:
         cursor.click_element(f'button:has-text("{name}")')
         page.wait_for_timeout(int(step_time * 1000))
 
 def run_scene_3(page, cursor, duration):
     cursor.init()
+    # Click Meetings button to open popover
     cursor.click_element('button:has-text("Meetings")')
-    page.wait_for_timeout(int(duration * 0.45 * 1000))
-    cursor.move_to(650, 180, duration=0.25)
+    page.wait_for_timeout(int(duration * 0.3 * 1000))
+    # Hover over extracted meeting
+    cursor.move_to(650, 180, duration=0.3)
     page.wait_for_timeout(int(duration * 0.25 * 1000))
+    # Close Meetings popover
     cursor.click_element('button:has-text("Meetings")')
-    remaining = max(0.4, duration * 0.3)
+    page.wait_for_timeout(500)
+    # Select first thread in list
+    cursor.click_element('div.cursor-pointer')
+    page.wait_for_timeout(600)
+    # Hover over Confidence Meter and amber bottleneck callout
+    cursor.move_to(1100, 150, duration=0.3)
+    page.wait_for_timeout(800)
+    cursor.move_to(1100, 260, duration=0.3)
+    remaining = max(0.5, duration * 0.2)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_4(page, cursor, duration):
     cursor.init()
-    cursor.click_element('div.cursor-pointer')
-    page.wait_for_timeout(600)
-    cursor.move_to(1100, 150, duration=0.3)
+    # Scroll timeline to show conversation history
+    page.evaluate("document.querySelector('div.overflow-y-auto')?.scrollBy({top: 220, behavior: 'smooth'})")
     page.wait_for_timeout(800)
-    cursor.move_to(1100, 260, duration=0.3)
-    page.wait_for_timeout(int(duration * 0.4 * 1000))
-    page.evaluate("document.querySelector('div.overflow-y-auto')?.scrollBy({top: 160, behavior: 'smooth'})")
-    remaining = max(0.5, duration * 0.2)
+    # Click tone pills
+    cursor.click_element('button:has-text("Warm & Diplomatic")')
+    page.wait_for_timeout(1000)
+    cursor.click_element('button:has-text("Concise Executive")')
+    page.wait_for_timeout(800)
+    # Open Ask AI Copilot drawer
+    cursor.click_element('button:has-text("Ask AI")')
+    page.wait_for_timeout(int(duration * 0.35 * 1000))
+    # Close Ask AI drawer
+    close_btn = page.query_selector('button[aria-label="Close Ask AI Drawer"]')
+    if close_btn:
+        cursor.click_element('button[aria-label="Close Ask AI Drawer"]')
+    remaining = max(0.4, duration * 0.2)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_5(page, cursor, duration):
     cursor.init()
-    page.evaluate("document.querySelector('div.overflow-y-auto')?.scrollBy({top: 260, behavior: 'smooth'})")
-    page.wait_for_timeout(400)
-    cursor.click_element('button:has-text("Warm & Diplomatic")')
-    page.wait_for_timeout(600)
-    cursor.click_element('button:has-text("Concise Executive")')
-    page.wait_for_timeout(600)
-    # Quick simulation modal trigger
-    cursor.click_element('button:has-text("Simulate Email")')
-    page.wait_for_timeout(1000)
-    cursor.click_element('button:has-text("Urgent Series B Term Sheet")')
-    page.wait_for_timeout(800)
-    close_btn = page.query_selector('button[aria-label="Close modal"]')
-    if close_btn:
-        cursor.click_element('button[aria-label="Close modal"]')
-    remaining = max(0.4, duration - 4.5)
+    # Switch role to Executive View
+    cursor.click_element('button:has-text("Executive View")')
+    page.wait_for_timeout(2200)
+    # Hover over Executive Briefing header and high-leverage counters
+    cursor.move_to(800, 180, duration=0.4)
+    page.wait_for_timeout(1500)
+    cursor.move_to(950, 230, duration=0.4)
+    page.wait_for_timeout(int(duration * 0.4 * 1000))
+    remaining = max(0.4, duration * 0.2)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_6(page, cursor, duration):
     cursor.init()
-    cursor.click_element('button:has-text("Executive View")')
-    page.wait_for_timeout(1500)
-    cursor.move_to(800, 180, duration=0.3)
+    # Scroll down to decision card
+    page.evaluate("window.scrollBy({top: 150, behavior: 'smooth'})")
     page.wait_for_timeout(800)
+    # Highlight the amber bottleneck reason
+    cursor.move_to(700, 360, duration=0.4)
+    page.wait_for_timeout(1500)
+    # Click Delegate to Assistant button
     delegate_btn = page.query_selector('button:has-text("Delegate to Assistant")')
     if delegate_btn:
         cursor.click_element('button:has-text("Delegate to Assistant")')
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(1200)
+        # Click quick direction chip
         chip = page.query_selector('button:has-text("Approve & confirm time")')
         if chip:
             cursor.click_element('button:has-text("Approve & confirm time")')
-            page.wait_for_timeout(600)
-    remaining = max(0.4, duration - 4.5)
+            page.wait_for_timeout(1000)
+        # Click Hand Off to Assistant button
+        submit_btn = page.query_selector('button:has-text("Hand Off to PA")') or page.query_selector('button:has-text("Hand Off to Assistant")')
+        if submit_btn:
+            cursor.click_element('button:has-text("Hand Off to PA")') or cursor.click_element('button:has-text("Hand Off to Assistant")')
+    remaining = max(0.5, duration - 6.5)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_7(page, cursor, duration):
     cursor.init()
+    # Switch back to Assistant View
     cursor.click_element('button:has-text("Assistant View")')
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(2000)
+    # Select Client to Reply queue
     cursor.click_element('button:has-text("Client to Reply")')
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(800)
+    # Select the first thread
     cursor.click_element('div.cursor-pointer')
-    page.wait_for_timeout(600)
-    cursor.move_to(960, 540, duration=0.4)
-    remaining = max(0.4, duration - 3.2)
+    page.wait_for_timeout(1000)
+    # Smooth center glide for outro
+    cursor.move_to(960, 540, duration=0.5)
+    remaining = max(0.4, duration - 4.5)
     page.wait_for_timeout(int(remaining * 1000))
 
 RUNNERS = {
@@ -375,7 +410,7 @@ RUNNERS = {
 }
 
 def main():
-    print(f"=== Step 1: Generating Punchy Neural Audio ({VOICE}, {RATE}) ===", flush=True)
+    print(f"=== Step 1: Generating 2-Minute Neural Audio ({VOICE}, {RATE}) ===", flush=True)
     wav_files = []
     durations = []
     
@@ -390,11 +425,11 @@ def main():
         wav_files.append(out_wav)
         print(f"  -> Duration: {dur:.2f}s", flush=True)
     
-    # Snappy 0.4s gap between scenes
-    total_audio_time = sum(durations) + len(durations) * 0.4
-    print(f"Total narration duration: {total_audio_time:.2f}s (~{total_audio_time/60:.1f} min)", flush=True)
+    # 0.5s silence gap between scenes
+    total_audio_time = sum(durations) + len(durations) * 0.5
+    print(f"Total narration duration: {total_audio_time:.2f}s (~{total_audio_time/60:.2f} min)", flush=True)
 
-    print("\n=== Step 2: Stitching Snappy Master Track ===", flush=True)
+    print("\n=== Step 2: Stitching Master Narration Track ===", flush=True)
     master_wav = os.path.join(OUTPUT_DIR, "master_narration.wav")
     with wave.open(master_wav, 'wb') as out_f:
         with wave.open(wav_files[0], 'rb') as first_f:
@@ -406,13 +441,12 @@ def main():
         for idx, wav_path in enumerate(wav_files):
             with wave.open(wav_path, 'rb') as in_f:
                 out_f.writeframes(in_f.readframes(in_f.getnframes()))
-            # Snappy 0.4s silence gap
-            gap = create_silence_frames(0.4, framerate, nchannels, sampwidth)
+            gap = create_silence_frames(0.5, framerate, nchannels, sampwidth)
             out_f.writeframes(gap)
     
     print(f"Master narration audio created: {master_wav}", flush=True)
 
-    print("\n=== Step 3: Snappy Browser Recording with Smooth Cursor ===", flush=True)
+    print("\n=== Step 3: Recording Browser Walkthrough with Smooth Fake Cursor ===", flush=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome', headless=True)
         context = browser.new_context(
@@ -422,13 +456,13 @@ def main():
         )
         page = context.new_page()
         page.goto('http://localhost:5173')
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(1200)
         
         cursor = SmoothCursor(page)
         cursor.init()
         
         for idx, scene in enumerate(SCENES):
-            scene_dur = durations[idx] + 0.4
+            scene_dur = durations[idx] + 0.5
             print(f"Executing {scene['id']}: '{scene['title']}' ({scene_dur:.1f}s)...", flush=True)
             update_hud(page, idx, scene)
             runner_fn = RUNNERS[scene["run"]]
