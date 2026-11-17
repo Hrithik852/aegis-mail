@@ -13,6 +13,7 @@ import { AITriagePanel } from './AITriagePanel';
 import { MessageTimeline } from './MessageTimeline';
 import { SegmentChip } from '../ui/SegmentChip';
 import { EmptyState } from '../ui/EmptyState';
+import AIReplyComposer from './AIReplyComposer';
 
 export function ThreadInspector({
   thread,
@@ -23,6 +24,7 @@ export function ThreadInspector({
   onToggleUnread,
   onToggleImportant,
   onReanalyze,
+  onThreadUpdated,
 }) {
   if (!thread) {
     return (
@@ -106,35 +108,16 @@ export function ThreadInspector({
         {/* Chronological Message Timeline */}
         <MessageTimeline messages={messages} />
 
-        {/* Phase 3D AI Reply Composer Placeholder / Teaser */}
-        <div className="mt-6 p-4 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/50 to-purple-50/30 dark:from-indigo-950/20 dark:to-purple-950/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
-                AI Reply Composer (Phase 3D Preview)
-              </span>
-            </div>
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-              Human-Approved Guardrail
-            </span>
-          </div>
-
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            AI-generated drafts require your explicit review and one-click approval before transmission. Full tone tuning (Professional, Concise, Warm) will activate in Slice 4.
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              disabled
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600/50 text-white text-xs font-semibold cursor-not-allowed"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Generate Draft (Phase 3D)</span>
-            </button>
-          </div>
-        </div>
+        {/* Live AI Reply Composer */}
+        <AIReplyComposer
+          thread={thread}
+          onReplySent={() => {
+            if (onThreadUpdated) onThreadUpdated();
+          }}
+        />
       </div>
     </div>
   );
 }
+
+export default ThreadInspector;

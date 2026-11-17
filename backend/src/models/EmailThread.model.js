@@ -15,8 +15,11 @@ const ExtractedEventSchema = new Schema(
 const EmailThreadSchema = new Schema(
   {
     workspaceId: { type: Schema.Types.ObjectId, required: true },
-    accountId: { type: Schema.Types.ObjectId, ref: 'ConnectedAccount', required: true },
-    externalThreadId: { type: String, required: true }, // Provider thread ID or seed ID
+    accountId: { type: Schema.Types.ObjectId, ref: 'ConnectedAccount' },
+    externalThreadId: {
+      type: String,
+      default: () => `ext-${new mongoose.Types.ObjectId().toString()}`,
+    },
     subject: { type: String, required: true, trim: true },
     snippet: { type: String, trim: true },
 
@@ -29,18 +32,20 @@ const EmailThreadSchema = new Schema(
           enum: ['SENDER', 'RECIPIENT', 'CC'],
           default: 'SENDER',
         },
+        role: { type: String, default: 'SENDER' },
       },
     ],
 
-    lastMessageAt: { type: Date, required: true },
+    lastMessageAt: { type: Date, default: Date.now },
     messageCount: { type: Number, default: 1, min: 1 },
 
     // Core Triage & Workflow Flags
     isUnread: { type: Boolean, default: true },
     isImportant: { type: Boolean, default: false },
+    isStarred: { type: Boolean, default: false },
     status: {
       type: String,
-      enum: ['ACTIVE', 'COMPLETED', 'RESOLVED', 'ARCHIVED'],
+      enum: ['ACTIVE', 'OPEN', 'COMPLETED', 'RESOLVED', 'ARCHIVED'],
       default: 'ACTIVE',
     },
 
@@ -72,11 +77,13 @@ const EmailThreadSchema = new Schema(
 
     // Embedded AI Intelligence Subdocument
     aiTriage: {
-      confidenceScore: { type: Number, min: 0, max: 1, default: 0 },
+      confidenceScore: { type: Number, default: 0 },
+      confidence: { type: Number },
       summary: { type: String, default: '' },
       keyPoints: [{ type: String }],
       whyClientNeeded: { type: String, default: null },
       reasoning: { type: String, default: '' },
+      segments: [{ type: String }],
       extractedEvents: [ExtractedEventSchema],
       extractedEvent: ExtractedEventSchema,
       responsibility: { type: String },
@@ -100,6 +107,22 @@ const EmailThreadSchema = new Schema(
   },
   { timestamps: true }
 );
+
+EmailThreadSchema.pre('validate', function (next) {
+  if (this.aiTriage?.responsibility && !this.replyResponsibility) {
+    this.replyResponsibility = this.aiTriage.responsibility;
+  }
+  if (this.replyResponsibility && this.aiTriage && !this.aiTriage.responsibility) {
+    this.aiTriage.responsibility = this.replyResponsibility;
+  }
+  if (this.isStarred && !this.isImportant) {
+    this.isImportant = true;
+  }
+  if (this.isImportant && !this.isStarred) {
+    this.isStarred = true;
+  }
+  next();
+});
 
 // Compound Indexes for High-Frequency Dashboard & Client Queries
 // 1. Assistant Dashboard Filtering by Segment/Responsibility + Chronological Sort

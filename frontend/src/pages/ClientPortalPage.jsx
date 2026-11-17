@@ -6,6 +6,7 @@ import PrototypeRoleSwitcherBar from '../components/layout/PrototypeRoleSwitcher
 import ClientWelcomeHeader from '../components/client/ClientWelcomeHeader';
 import ClientDecisionCard from '../components/client/ClientDecisionCard';
 import ClientThreadDrawer from '../components/client/ClientThreadDrawer';
+import SimulateEmailModal from '../components/layout/SimulateEmailModal';
 import EmptyState from '../components/ui/EmptyState';
 
 export function ClientPortalPage({ onOpenConnectModal }) {
@@ -16,6 +17,7 @@ export function ClientPortalPage({ onOpenConnectModal }) {
   const [error, setError] = useState(null);
   const [inspectThreadId, setInspectThreadId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -97,6 +99,7 @@ export function ClientPortalPage({ onOpenConnectModal }) {
       <PrototypeRoleSwitcherBar
         onOpenConnectModal={onOpenConnectModal}
         onSyncComplete={fetchClientFeed}
+        onOpenSimulateModal={() => setIsSimulateModalOpen(true)}
       />
 
       {toast && (
@@ -153,6 +156,12 @@ export function ClientPortalPage({ onOpenConnectModal }) {
       <ClientThreadDrawer
         threadId={inspectThreadId}
         onClose={() => setInspectThreadId(null)}
+      />
+
+      <SimulateEmailModal
+        isOpen={isSimulateModalOpen}
+        onClose={() => setIsSimulateModalOpen(false)}
+        onSimulated={fetchClientFeed}
       />
     </div>
   );

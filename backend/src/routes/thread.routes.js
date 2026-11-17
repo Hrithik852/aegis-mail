@@ -65,4 +65,9 @@ router.patch(
 // Trigger AI re-analysis (Assistant only)
 router.post('/:id/reanalyze', requireRole(['ASSISTANT']), threadController.reanalyze);
 
+// AI Reply Drafting & Sending
+const { draftThreadReply, sendThreadReply } = require('../controllers/ai.controller');
+router.post('/:id/draft-reply', draftThreadReply);
+router.post('/:id/reply', sendThreadReply);
+
 module.exports = router;

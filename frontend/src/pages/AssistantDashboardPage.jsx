@@ -5,6 +5,8 @@ import { DashboardMetricsStrip } from '../components/assistant/DashboardMetricsS
 import { ThreadFilterBar } from '../components/assistant/ThreadFilterBar';
 import { ThreadList } from '../components/assistant/ThreadList';
 import { ThreadInspector } from '../components/assistant/ThreadInspector';
+import { AskAIDrawer } from '../components/assistant/AskAIDrawer';
+import { SimulateEmailModal } from '../components/layout/SimulateEmailModal';
 import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
 import { useThreads } from '../hooks/useThreads';
 import { useThreadDetail } from '../hooks/useThreadDetail';
@@ -20,6 +22,8 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
   const [isImportant, setIsImportant] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [isAskAIOpen, setIsAskAIOpen] = useState(false);
+  const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
 
   // Data Hooks
   const { metrics, refreshMetrics } = useDashboardMetrics();
@@ -90,6 +94,8 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
       <PrototypeRoleSwitcherBar
         onOpenConnectModal={onOpenConnectModal}
         onSyncComplete={handleSyncComplete}
+        onOpenSimulateModal={() => setIsSimulateModalOpen(true)}
+        onOpenAskAI={() => setIsAskAIOpen(true)}
       />
 
       {/* Main 3-Pane Responsive Layout */}
@@ -146,9 +152,26 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
             onToggleUnread={toggleUnread}
             onToggleImportant={toggleImportant}
             onReanalyze={reanalyze}
+            onThreadUpdated={handleSyncComplete}
           />
         </div>
       </div>
+
+      {/* Slide-over Ask AI Copilot Drawer */}
+      <AskAIDrawer
+        isOpen={isAskAIOpen}
+        onClose={() => setIsAskAIOpen(false)}
+        onSelectThread={(id) => setSelectedThreadId(id)}
+      />
+
+      {/* Live Email Simulator Modal */}
+      <SimulateEmailModal
+        isOpen={isSimulateModalOpen}
+        onClose={() => setIsSimulateModalOpen(false)}
+        onSimulated={() => handleSyncComplete()}
+      />
     </div>
   );
 }
+
+export default AssistantDashboardPage;

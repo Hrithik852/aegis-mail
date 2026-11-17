@@ -38,6 +38,37 @@ const EmailMessageSchema = new Schema(
   { timestamps: true }
 );
 
+EmailMessageSchema.pre('validate', function (next) {
+  if (!this.sender) {
+    this.sender = {};
+  }
+  if (!this.sender.name && this.senderName) {
+    this.sender.name = this.senderName;
+  }
+  if (!this.sender.email && this.senderEmail) {
+    this.sender.email = this.senderEmail;
+  }
+  if (!this.senderName && this.sender?.name) {
+    this.senderName = this.sender.name;
+  }
+  if (!this.senderEmail && this.sender?.email) {
+    this.senderEmail = this.sender.email;
+  }
+  if (!this.bodyPlain && this.body) {
+    this.bodyPlain = this.body;
+  }
+  if (!this.body && this.bodyPlain) {
+    this.body = this.bodyPlain;
+  }
+  if (!this.sentAt && this.receivedAt) {
+    this.sentAt = this.receivedAt;
+  }
+  if (!this.receivedAt && this.sentAt) {
+    this.receivedAt = this.sentAt;
+  }
+  next();
+});
+
 EmailMessageSchema.index({ threadId: 1, receivedAt: 1 });
 
 module.exports = mongoose.model('EmailMessage', EmailMessageSchema);

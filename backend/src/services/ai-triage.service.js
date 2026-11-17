@@ -155,5 +155,6 @@ const analyzeThread = async ({ clientName, subject, messages, priorClassificatio
 
 module.exports = {
   analyzeThread,
+  analyzeEmailThread: analyzeThread,
   fallbackRuleBasedTriage,
 };

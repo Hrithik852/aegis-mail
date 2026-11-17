@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
-import { RefreshCw, UserCheck, Crown, PlusCircle, LogOut } from 'lucide-react';
+import { RefreshCw, UserCheck, Crown, PlusCircle, LogOut, Sparkles, MailPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api.client';
 
-export function PrototypeRoleSwitcherBar({ onOpenConnectModal, onSyncComplete }) {
+export function PrototypeRoleSwitcherBar({
+  onOpenConnectModal,
+  onSyncComplete,
+  onOpenSimulateModal,
+  onOpenAskAI
+}) {
   const { user, accounts, switchRole, logout, refreshAccounts } = useAuth();
   const [syncing, setSyncing] = useState(false);
 
@@ -54,17 +59,30 @@ export function PrototypeRoleSwitcherBar({ onOpenConnectModal, onSyncComplete })
           </button>
         )}
 
-        {primaryAccount && (
+        <button
+          onClick={onOpenSimulateModal || handleSimulateSync}
+          disabled={syncing}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-violet-950/60 hover:bg-violet-900/80 text-violet-200 border border-violet-800 transition disabled:opacity-50 cursor-pointer"
+          title="Simulate receiving a new client email and running live AI classification"
+        >
+          {syncing ? (
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-violet-400" />
+          ) : (
+            <MailPlus className="w-3.5 h-3.5 text-violet-400" />
+          )}
+          <span className="hidden md:inline">
+            {syncing ? 'Classifying...' : 'Simulate Incoming Email'}
+          </span>
+        </button>
+
+        {onOpenAskAI && (
           <button
-            onClick={handleSimulateSync}
-            disabled={syncing}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition disabled:opacity-50"
-            title="Simulate receiving a new client email and running AI classification"
+            onClick={onOpenAskAI}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            title="Ask AI questions across all emails"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-indigo-400' : ''}`} />
-            <span className="hidden md:inline">
-              {syncing ? 'Syncing & Classifying...' : 'Simulate Incoming Email'}
-            </span>
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Ask AI Copilot</span>
           </button>
         )}
       </div>

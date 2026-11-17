@@ -33,6 +33,7 @@ app.use('/api/v1/accounts', accountRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/threads', threadRoutes);
 app.use('/api/v1/client', require('./routes/client.routes').router);
+app.use('/api/v1/ai', require('./routes/ai.routes').router);
 // 404 Handler
 app.use((req, res, next) => {
   next(new ApiError(404, 'ROUTE_NOT_FOUND', `Route ${req.originalUrl} not found`));
