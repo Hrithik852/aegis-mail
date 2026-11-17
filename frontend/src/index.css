@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --surface: 0 0% 100%;
+    --surface-elevated: 210 40% 96.1%;
+    --foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 44%;
+    --primary: 238.7 83.5% 58.6%;
+    --primary-foreground: 0 0% 100%;
+    --ai-accent: 262.1 83.3% 57.8%;
+    --ai-surface: 264 100% 98%;
+    --resp-assistant-bg: 238 100% 97%;
+    --resp-assistant-fg: 244 55% 41%;
+    --resp-client-bg: 48 100% 96%;
+    --resp-client-fg: 28 73% 30%;
+    --resp-none-bg: 152 81% 96%;
+    --resp-none-fg: 163 72% 24%;
+    --resp-review-bg: 355 100% 97%;
+    --resp-review-fg: 345 83% 34%;
+    --border: 214.3 31.8% 91.4%;
+    --ring: 238.7 83.5% 58.6%;
+    --radius: 0.625rem;
+  }
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --surface: 217.2 32.6% 10%;
+    --surface-elevated: 217.2 32.6% 15%;
+    --foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 15%;
+    --muted-foreground: 215 20.2% 68%;
+    --primary: 234 89% 74%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --ai-accent: 258 90% 76%;
+    --ai-surface: 263 45% 12%;
+    --resp-assistant-bg: 244 47% 16%;
+    --resp-assistant-fg: 226 100% 88%;
+    --resp-client-bg: 32 65% 15%;
+    --resp-client-fg: 48 96% 82%;
+    --resp-none-bg: 164 60% 13%;
+    --resp-none-fg: 152 76% 80%;
+    --resp-review-bg: 345 62% 16%;
+    --resp-review-fg: 352 100% 86%;
+    --border: 217.2 32.6% 18%;
+    --ring: 234 89% 74%;
+  }
+}
