@@ -16,7 +16,7 @@ os.makedirs(RAW_VIDEO_DIR, exist_ok=True)
 AUDIO_DIR = os.path.join(OUTPUT_DIR, "audio")
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
-VOICE = "en-US-ChristopherNeural"
+VOICE = "en-IN-PrabhatNeural"
 
 CURSOR_INIT_JS = """
 window.__initFakeCursor = function() {
@@ -254,12 +254,11 @@ SCENES = [
     {
         "id": "scene_10",
         "tag": "SUMMARY",
-        "title": "Production-Ready Executive Email Superpowers",
+        "title": "Executive Email Superpowers",
         "subtitle": "Aegis.mail — Built for high-leverage teams and rapid execution",
         "narration": (
             "Aegis dot mail eliminates executive inbox fatigue while giving personal assistants "
-            "superpower triage tools. The application is completely live, responsive, and ready for deployment. "
-            "Thank you for watching."
+            "superpower triage tools. Thank you for watching."
         ),
         "run": "run_scene_10"
     }
@@ -326,20 +325,17 @@ def update_hud(page, scene_idx, scene):
 
 # Scene runner functions with SmoothCursor
 def run_scene_1(page, cursor, duration):
-    # Smooth cursor moves to Demo Workspace button and clicks
     cursor.move_to(960, 480, duration=0.8)
     time.sleep(0.5)
     cursor.click_element('text=Launch Instant Demo Workspace')
     page.wait_for_timeout(2500)
     cursor.init()
-    # Gentle exploration hover
     cursor.move_to(500, 300, duration=0.8)
     remaining = max(1.0, duration - 4.5)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_2(page, cursor, duration):
     cursor.init()
-    # Click through sidebar queues smoothly
     queues = ['PA to Reply', 'Client to Reply', 'Needs Review', 'No Reply Needed', 'All Inbox']
     step_time = (duration - 2.0) / len(queues)
     for name in queues:
@@ -348,16 +344,12 @@ def run_scene_2(page, cursor, duration):
 
 def run_scene_3(page, cursor, duration):
     cursor.init()
-    # Move to Meetings button and click
     cursor.click_element('button:has-text("Meetings")')
     page.wait_for_timeout(int(duration * 0.4 * 1000))
-    # Hover over popover
     cursor.move_to(650, 180, duration=0.5)
     page.wait_for_timeout(1000)
-    # Close popover by clicking outside or on Meetings button
     cursor.click_element('button:has-text("Meetings")')
     page.wait_for_timeout(800)
-    # Toggle Unread filter
     cursor.click_element('button:has-text("Unread Only")')
     page.wait_for_timeout(1000)
     cursor.click_element('button:has-text("Unread Only")')
@@ -366,31 +358,24 @@ def run_scene_3(page, cursor, duration):
 
 def run_scene_4(page, cursor, duration):
     cursor.init()
-    # Select first thread in list
     cursor.click_element('div.cursor-pointer')
     page.wait_for_timeout(1200)
-    # Hover over Responsibility Badge and Confidence Meter
     cursor.move_to(1100, 150, duration=0.6)
     page.wait_for_timeout(1200)
-    # Hover over amber bottleneck callout
     cursor.move_to(1100, 260, duration=0.6)
     page.wait_for_timeout(1500)
-    # Scroll timeline
     page.evaluate("document.querySelector('div.overflow-y-auto')?.scrollBy({top: 180, behavior: 'smooth'})")
     remaining = max(1.0, duration - 5.0)
     page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_5(page, cursor, duration):
     cursor.init()
-    # Scroll down to reply composer
     page.evaluate("document.querySelector('div.overflow-y-auto')?.scrollBy({top: 300, behavior: 'smooth'})")
     page.wait_for_timeout(800)
-    # Click Warm & Diplomatic tone pill
     cursor.click_element('button:has-text("Warm & Diplomatic")')
     page.wait_for_timeout(1000)
     cursor.click_element('button:has-text("Concise Executive")')
     page.wait_for_timeout(1000)
-    # Move to custom instruction input
     input_elem = page.query_selector('input[placeholder*="Optional tone directions"]')
     if input_elem:
         cursor.click_element('input[placeholder*="Optional tone directions"]')
@@ -401,13 +386,10 @@ def run_scene_5(page, cursor, duration):
 
 def run_scene_6(page, cursor, duration):
     cursor.init()
-    # Move up to Simulate Email in top bar
     cursor.click_element('button:has-text("Simulate Email")')
     page.wait_for_timeout(1500)
-    # Select preset scenario
     cursor.click_element('button:has-text("Urgent Series B Term Sheet")')
     page.wait_for_timeout(1500)
-    # Close modal
     close_btn = page.query_selector('button[aria-label="Close modal"]')
     if close_btn:
         cursor.click_element('button[aria-label="Close modal"]')
@@ -416,15 +398,12 @@ def run_scene_6(page, cursor, duration):
 
 def run_scene_7(page, cursor, duration):
     cursor.init()
-    # Open Ask AI Drawer
     cursor.click_element('button:has-text("Ask AI")')
     page.wait_for_timeout(2000)
-    # Click sample question
     sample_btn = page.query_selector('button:has-text("What urgent decisions does Alex need to make?")')
     if sample_btn:
         cursor.click_element('button:has-text("What urgent decisions does Alex need to make?")')
         page.wait_for_timeout(int(duration * 0.45 * 1000))
-    # Close drawer
     close_btn = page.query_selector('button[aria-label="Close Ask AI Drawer"]')
     if close_btn:
         cursor.click_element('button[aria-label="Close Ask AI Drawer"]')
@@ -433,18 +412,14 @@ def run_scene_7(page, cursor, duration):
 
 def run_scene_8(page, cursor, duration):
     cursor.init()
-    # Switch to Executive View
     cursor.click_element('button:has-text("Executive View")')
     page.wait_for_timeout(2500)
-    # Hover over Executive Briefing header
     cursor.move_to(800, 200, duration=0.8)
     page.wait_for_timeout(1200)
-    # Click Delegate to Assistant button on decision card
     delegate_btn = page.query_selector('button:has-text("Delegate to Assistant")')
     if delegate_btn:
         cursor.click_element('button:has-text("Delegate to Assistant")')
         page.wait_for_timeout(1200)
-        # Click quick chip
         chip = page.query_selector('button:has-text("Approve & confirm time")')
         if chip:
             cursor.click_element('button:has-text("Approve & confirm time")')
@@ -454,13 +429,10 @@ def run_scene_8(page, cursor, duration):
 
 def run_scene_9(page, cursor, duration):
     cursor.init()
-    # Switch back to Assistant View
     cursor.click_element('button:has-text("Assistant View")')
     page.wait_for_timeout(2500)
-    # Click Client to Reply queue
     cursor.click_element('button:has-text("Client to Reply")')
     page.wait_for_timeout(1200)
-    # Select first thread
     cursor.click_element('div.cursor-pointer')
     page.wait_for_timeout(1500)
     remaining = max(1.0, duration - 5.5)
@@ -468,10 +440,8 @@ def run_scene_9(page, cursor, duration):
 
 def run_scene_10(page, cursor, duration):
     cursor.init()
-    # Return to All Inbox overview
     cursor.click_element('button:has-text("All Inbox")')
     page.wait_for_timeout(1000)
-    # Gentle center resting position
     cursor.move_to(960, 540, duration=1.0)
     page.wait_for_timeout(int(duration * 1000))
 
@@ -489,7 +459,7 @@ RUNNERS = {
 }
 
 def main():
-    print("=== Step 1: Generating Humane Neural Audio (edge-tts) ===", flush=True)
+    print(f"=== Step 1: Generating Humane Indian Neural Audio ({VOICE}) ===", flush=True)
     wav_files = []
     durations = []
     
