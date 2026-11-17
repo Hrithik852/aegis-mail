@@ -114,7 +114,12 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
         {/* PANE 2: Metrics Strip + Filterable Thread Feed (col-span-4) */}
         <div className="col-span-12 md:col-span-4 lg:col-span-4 h-full border-r border-white/[0.08] flex flex-col bg-[#0c0c0f] overflow-hidden">
           {/* Top KPI Metrics Strip */}
-          <DashboardMetricsStrip metrics={metrics} onFilterClick={handleMetricClick} />
+          <DashboardMetricsStrip
+            metrics={metrics}
+            activeResponsibility={filter.responsibility}
+            onFilterClick={handleMetricClick}
+            onSelectThread={setSelectedThreadId}
+          />
 
           {/* Filter Bar with Search & Toggles */}
           <ThreadFilterBar

@@ -1,114 +1,128 @@
 import React from 'react';
-import {
-  Star,
-  Mail,
-  MailOpen,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Send,
-  CornerUpLeft,
-} from 'lucide-react';
-import { AITriagePanel } from './AITriagePanel';
-import { MessageTimeline } from './MessageTimeline';
-import { SegmentChip } from '../ui/SegmentChip';
-import { EmptyState } from '../ui/EmptyState';
+import { Star, MailOpen, Mail } from 'lucide-react';
+import AITriagePanel from './AITriagePanel';
+import MessageTimeline from './MessageTimeline';
 import AIReplyComposer from './AIReplyComposer';
+import SegmentChip from '../ui/SegmentChip';
+import EmptyState from '../ui/EmptyState';
 
 export function ThreadInspector({
   thread,
   messages = [],
   loading = false,
-  updating = false,
   onClassify,
-  onToggleUnread,
+  onToggleStar,
+  onToggleRead,
   onToggleImportant,
+  onToggleUnread,
   onReanalyze,
-  onThreadUpdated,
+  isReanalyzing = false,
+  onThreadUpdated
 }) {
+  const handleToggleStar = onToggleStar || onToggleImportant;
+  const handleToggleRead = onToggleRead || onToggleUnread;
+
+  if (loading) {
+    return (
+      <div className="h-full flex flex-col bg-[#09090b] p-8 space-y-4">
+        <div className="h-8 w-2/3 rounded-lg bg-white/[0.04] animate-pulse" />
+        <div className="h-36 rounded-2xl bg-white/[0.03] animate-pulse" />
+        <div className="h-64 rounded-2xl bg-white/[0.03] animate-pulse" />
+      </div>
+    );
+  }
+
   if (!thread) {
     return (
-      <div className="h-full flex items-center justify-center p-8 bg-[#09090b]">
+      <div className="h-full flex items-center justify-center bg-[#09090b] p-8">
         <EmptyState
-          icon={Mail}
           title="Select a conversation"
-          description="Click any email thread from the inbox to inspect messages, AI triage analysis, and delegation options."
+          description="Choose any email thread from the middle pane to inspect AI triage telemetry, conversation history, and draft a reply."
         />
       </div>
     );
   }
 
+  const participants = thread.participants || [];
+  const segments = thread.aiTriage?.segments || [];
+
   return (
-    <div className="h-full flex flex-col bg-[#09090b] text-zinc-100 overflow-y-auto">
-      {/* Top Header & Actions Bar */}
-      <div className="p-4 border-b border-white/[0.07] shrink-0 space-y-3 surface-glass">
+    <div className="h-full flex flex-col bg-[#09090b] overflow-hidden">
+      {/* Sticky Minimal Header */}
+      <header className="shrink-0 px-7 py-5 border-b border-white/[0.06] bg-[#0b0b0e]/90 backdrop-blur-md">
         <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-base font-semibold text-zinc-100 leading-snug">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold tracking-[-0.02em] text-zinc-100 leading-snug">
               {thread.subject}
             </h1>
-            <div className="flex items-center gap-2 flex-wrap text-xs text-zinc-400">
-              <span className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-500">Participants:</span>
-              {(thread.participants || []).map((p, i) => (
+
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {participants.map((p, idx) => (
                 <span
-                  key={i}
-                  className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] text-zinc-300 font-medium text-[11px]"
+                  key={p.email || idx}
+                  className="text-xs text-zinc-400 bg-white/[0.03] border border-white/[0.06] px-2 py-0.5 rounded-md"
                 >
                   {p.name || p.email}
                 </span>
               ))}
+              {segments.map((seg) => (
+                <SegmentChip key={seg} segment={seg} />
+              ))}
             </div>
           </div>
 
-          {/* Quick Action Icons */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={onToggleImportant}
-              className={`p-1.5 rounded-lg border transition cursor-pointer ${
-                thread.isImportant
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
-                  : 'border-white/[0.08] text-zinc-500 hover:text-amber-400 hover:bg-white/[0.03]'
-              }`}
-              title={thread.isImportant ? 'Starred' : 'Star this thread'}
-            >
-              <Star className={`w-4 h-4 ${thread.isImportant ? 'fill-amber-400 text-amber-400' : ''}`} />
-            </button>
+            {handleToggleStar && (
+              <button
+                type="button"
+                onClick={() => handleToggleStar(!thread.isStarred)}
+                className="p-2 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] text-zinc-400 hover:text-amber-400 transition cursor-pointer"
+                title="Toggle Star"
+              >
+                <Star
+                  className={`w-4 h-4 ${
+                    thread.isStarred ? 'text-amber-400 fill-amber-400' : ''
+                  }`}
+                />
+              </button>
+            )}
 
-            <button
-              onClick={onToggleUnread}
-              className="p-1.5 rounded-lg border border-white/[0.08] text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.03] transition cursor-pointer"
-              title={thread.isUnread ? 'Mark as Read' : 'Mark as Unread'}
-            >
-              {thread.isUnread ? <MailOpen className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
-            </button>
+            {handleToggleRead && (
+              <button
+                type="button"
+                onClick={() => handleToggleRead(!thread.isUnread)}
+                className="p-2 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.06] text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+                title={thread.isUnread ? 'Mark as Read' : 'Mark as Unread'}
+              >
+                {thread.isUnread ? (
+                  <MailOpen className="w-4 h-4" />
+                ) : (
+                  <Mail className="w-4 h-4" />
+                )}
+              </button>
+            )}
           </div>
         </div>
+      </header>
 
-        {/* Category segments tags */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {(thread.segments || []).map((seg) => (
-            <SegmentChip key={seg} segment={seg} size="sm" />
-          ))}
-          <span className="font-mono text-[10.5px] text-zinc-500 ml-auto">
-            Updated {new Date(thread.lastMessageAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-          </span>
-        </div>
-      </div>
-
-      {/* Main Body: AI Triage Panel + Message History */}
-      <div className="p-4 flex-1 space-y-4">
-        {/* Embedded AI Intelligence Card */}
+      {/* Single Smooth Scrollable Canvas for Triage + Messages + Reply Composer */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-7 py-6 space-y-6 pb-16">
         <AITriagePanel
           thread={thread}
           onClassify={onClassify}
           onReanalyze={onReanalyze}
-          isUpdating={updating}
+          isReanalyzing={isReanalyzing}
         />
 
-        {/* Chronological Message Timeline */}
-        <MessageTimeline messages={messages} />
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+              Conversation Timeline ({messages.length})
+            </span>
+          </div>
+          <MessageTimeline messages={messages} />
+        </div>
 
-        {/* Live AI Reply Composer */}
         <AIReplyComposer
           thread={thread}
           onReplySent={() => {

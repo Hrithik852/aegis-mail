@@ -1,14 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @layer base {
   :root {
     --bg-canvas: #09090b;
-    --bg-surface-1: #111114;
-    --bg-surface-2: #18181c;
-    --bg-glass: rgba(18, 18, 22, 0.75);
-    --border-hairline: rgba(255, 255, 255, 0.07);
-    --border-highlight: rgba(255, 255, 255, 0.14);
+    --bg-elevated: #0e0e12;
+    --bg-card: #121217;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.12);
     --text-primary: #f4f4f5;
     --text-secondary: #a1a1aa;
     --text-muted: #71717a;
@@ -39,11 +38,7 @@
   body {
     background-color: #09090b;
     color: #f4f4f5;
-    background-image: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.12), transparent),
-      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(16, 185, 129, 0.04), transparent);
-    background-attachment: fixed;
-    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   code, pre, kbd, .font-mono {
@@ -52,61 +47,57 @@
   }
 }
 
-/* High-Craft Linear / Superhuman Surface Utilities */
+/* Sleek Glass Header & Floating Surfaces */
 .surface-glass {
-  background: rgba(17, 17, 20, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 
-    0 1px 2px 0 rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  background: rgba(12, 12, 16, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .surface-card {
-  background: linear-gradient(180deg, rgba(24, 24, 28, 0.88) 0%, rgba(15, 15, 18, 0.94) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 
-    0 4px 20px -2px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(180deg, rgba(22, 22, 27, 0.7) 0%, rgba(15, 15, 19, 0.85) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 150ms ease, transform 150ms ease;
 }
 
 .surface-card:hover {
-  border-color: rgba(255, 255, 255, 0.13);
-  box-shadow: 
-    0 10px 30px -5px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+/* Bespoke Inline Callout Pill (Replaces Sloppy Warning Boxes) */
+.callout-inline {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  border-radius: 0.625rem;
 }
 
 .kbd-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
-  height: 1.2rem;
+  min-width: 1.2rem;
+  height: 1.15rem;
   padding: 0 0.3rem;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.65rem;
-  font-weight: 500;
-  line-height: 1;
   color: #a1a1aa;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom-width: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 0.25rem;
 }
 
-/* Minimalist Scrollbars */
+/* Ultra-thin scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {

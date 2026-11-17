@@ -1,98 +1,165 @@
 import React, { useState } from 'react';
-import { Sparkles, Crown, HelpCircle, Calendar, Clock, ChevronDown } from 'lucide-react';
+import { Calendar, Clock, ArrowUpRight } from 'lucide-react';
 
-export function DashboardMetricsStrip({ metrics = {}, onFilterClick }) {
-  const [showMeetingsModal, setShowMeetingsModal] = useState(false);
+export function DashboardMetricsStrip({
+  metrics = {},
+  activeResponsibility,
+  onSelectResponsibility,
+  onFilterClick,
+  onSelectThread
+}) {
+  const [showMeetings, setShowMeetings] = useState(false);
 
-  const upcoming = metrics.upcomingMeetings || [];
+  const counts = metrics?.counts || metrics?.byResponsibility || metrics || {};
+  const paCount = counts.ASSISTANT_TO_REPLY ?? metrics?.assistantToReply ?? counts.paToReply ?? 0;
+  const clientCount = counts.CLIENT_TO_REPLY ?? metrics?.clientToReply ?? 0;
+  const reviewCount = counts.NEEDS_REVIEW ?? metrics?.needsReview ?? 0;
+  const waitingCount = counts.WAITING_FOR_RESPONSE ?? metrics?.waitingForResponse ?? 0;
+  const upcomingEvents = metrics?.upcomingMeetings || metrics?.upcomingEvents || metrics?.meetings || [];
+
+  const pills = [
+    {
+      id: 'ASSISTANT_TO_REPLY',
+      label: 'PA Action',
+      count: paCount,
+      dot: 'bg-indigo-400',
+      activeRing: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-200'
+    },
+    {
+      id: 'CLIENT_TO_REPLY',
+      label: 'Executive',
+      count: clientCount,
+      dot: 'bg-amber-400',
+      activeRing: 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+    },
+    {
+      id: 'NEEDS_REVIEW',
+      label: 'Review',
+      count: reviewCount,
+      dot: 'bg-rose-400',
+      activeRing: 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+    },
+    {
+      id: 'WAITING_FOR_RESPONSE',
+      label: 'Waiting',
+      count: waitingCount,
+      dot: 'bg-zinc-400',
+      activeRing: 'border-white/[0.12] bg-white/[0.06] text-zinc-200'
+    }
+  ];
+
+  const handlePillClick = (id) => {
+    if (onFilterClick) onFilterClick(id);
+    if (onSelectResponsibility) {
+      onSelectResponsibility(activeResponsibility === id ? null : id);
+    }
+  };
 
   return (
-    <div className="bg-[#0c0c0f] border-b border-white/[0.08] px-4 py-2 flex items-center justify-between gap-3 overflow-x-auto text-xs shrink-0 select-none">
-      <div className="flex items-center gap-2">
-        {/* Metric 1: Assistant to Reply */}
-        <button
-          onClick={() => onFilterClick?.('ASSISTANT_TO_REPLY')}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 transition"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          <span className="text-zinc-300">PA to Reply:</span>
-          <span className="font-mono font-bold text-indigo-200">{metrics.assistantToReply || 0}</span>
-        </button>
-
-        {/* Metric 2: Client to Reply */}
-        <button
-          onClick={() => onFilterClick?.('CLIENT_TO_REPLY')}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition"
-        >
-          <Crown className="w-3.5 h-3.5 text-amber-400" />
-          <span className="text-zinc-300">Client to Reply:</span>
-          <span className="font-mono font-bold text-amber-200">{metrics.clientToReply || 0}</span>
-        </button>
-
-        {/* Metric 3: Needs Review */}
-        {metrics.needsReview > 0 && (
-          <button
-            onClick={() => onFilterClick?.('NEEDS_REVIEW')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 animate-pulse transition"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-rose-400" />
-            <span className="text-zinc-300">Needs Review:</span>
-            <span className="font-mono font-bold text-rose-200">{metrics.needsReview}</span>
-          </button>
-        )}
-
-        {/* Metric 4: Waiting for Response */}
-        <button
-          onClick={() => onFilterClick?.('WAITING_FOR_RESPONSE')}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.03] hover:bg-white/[0.06] text-zinc-300 border border-white/[0.06] transition"
-        >
-          <Clock className="w-3.5 h-3.5 text-zinc-400" />
-          <span className="text-zinc-400">Waiting:</span>
-          <span className="font-mono font-bold text-zinc-200">{metrics.waitingForResponse || 0}</span>
-        </button>
+    <div className="relative z-30 shrink-0 px-4 py-2.5 border-b border-white/[0.06] bg-[#0b0b0e] flex items-center justify-between gap-2">
+      {/* Left: Single-line Horizontal Telemetry Pills (No Cramped Text Wrapping) */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {pills.map((pill) => {
+          const isActive = activeResponsibility === pill.id;
+          return (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => handlePillClick(pill.id)}
+              className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                isActive
+                  ? pill.activeRing
+                  : 'border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${pill.dot}`} />
+              <span className="whitespace-nowrap">{pill.label}</span>
+              <span className="font-mono text-[11px] font-semibold text-zinc-200 ml-0.5">
+                {pill.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Right side: Upcoming Calendar Events summary */}
-      <div className="relative">
+      {/* Right: Unclipped Downward Meetings Popover */}
+      <div className="relative shrink-0">
         <button
-          onClick={() => setShowMeetingsModal(!showMeetingsModal)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 font-medium transition"
+          type="button"
+          onClick={() => setShowMeetings((prev) => !prev)}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+            showMeetings
+              ? 'bg-indigo-500/15 text-indigo-200 border-indigo-500/40'
+              : 'bg-white/[0.02] hover:bg-white/[0.05] text-zinc-300 border-white/[0.07]'
+          }`}
         >
-          <Calendar className="w-3.5 h-3.5 text-sky-400" />
-          <span className="text-zinc-300">Meetings:</span>
-          <span className="font-mono font-bold text-sky-200">{upcoming.length}</span>
-          <ChevronDown className="w-3 h-3 text-sky-400/80" />
+          <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+          <span className="whitespace-nowrap">Meetings</span>
+          <span className="font-mono text-[11px] px-1.5 rounded bg-indigo-500/20 text-indigo-300">
+            {upcomingEvents.length}
+          </span>
         </button>
 
-        {showMeetingsModal && (
-          <div className="absolute right-0 mt-2 w-80 bg-[#101014] border border-white/[0.12] rounded-xl shadow-2xl p-3 z-30">
-            <div className="text-xs font-semibold text-zinc-100 mb-2 flex items-center justify-between">
-              <span>Extracted Calendar Events</span>
-              <span className="text-[10px] font-mono text-zinc-400">AI Identified</span>
-            </div>
-            {upcoming.length === 0 ? (
-              <p className="text-xs text-zinc-400 py-3 text-center">No upcoming events extracted.</p>
-            ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto">
-                {upcoming.map((ev, i) => (
-                  <div
-                    key={i}
-                    className="p-2 rounded-lg bg-zinc-950/60 border border-white/[0.06] text-xs"
-                  >
-                    <div className="font-medium text-zinc-200">{ev.title}</div>
-                    <div className="text-[11px] font-mono text-indigo-400 mt-0.5">
-                      📅 {new Date(ev.startTime).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-                    </div>
-                    {ev.locationOrLink && (
-                      <div className="text-[10px] text-zinc-400 truncate mt-0.5">
-                        📍 {ev.locationOrLink}
-                      </div>
-                    )}
-                  </div>
-                ))}
+        {showMeetings && (
+          <>
+            <div
+              className="fixed inset-0 z-40"
+              onClick={() => setShowMeetings(false)}
+            />
+            <div className="absolute right-0 top-full mt-2 w-80 rounded-xl bg-[#121217] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-3.5 z-50">
+              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/[0.06]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                  Upcoming Extracted Meetings
+                </span>
+                <span className="font-mono text-[10px] text-indigo-400">
+                  {upcomingEvents.length} Scheduled
+                </span>
               </div>
-            )}
-          </div>
+
+              {upcomingEvents.length === 0 ? (
+                <p className="text-xs text-zinc-500 py-4 text-center">
+                  No upcoming calendar events detected.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {upcomingEvents.map((ev, idx) => {
+                    const tId = ev.threadId || ev._id;
+                    return (
+                      <div
+                        key={tId || idx}
+                        onClick={() => {
+                          if (tId && onSelectThread) onSelectThread(tId);
+                          setShowMeetings(false);
+                        }}
+                        className="group p-2.5 rounded-lg bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.05] hover:border-indigo-500/30 transition cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-medium text-zinc-100 group-hover:text-white leading-snug">
+                            {ev.title || ev.subject}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-indigo-400 shrink-0" />
+                        </div>
+                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-indigo-400 mt-1.5">
+                          <Clock className="w-3 h-3" />
+                          <span>
+                            {ev.dateText ||
+                              (ev.startTime
+                                ? new Date(ev.startTime).toLocaleString([], {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })
+                                : 'Time TBD')}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -1,13 +1,27 @@
 # Application Development State — Handoff Checkpoint
 
-**Last Updated:** 2026-11-18T01:16 IST  
+**Last Updated:** 2026-11-18T01:45 IST  
 **Status:**  
 - ✅ **Phase 3A: Core Scaffolding & Vertical Slice 1** — 100% Complete  
 - ✅ **Phase 3B: AI Triage Engine, Executive Seed Pipeline & Assistant Command Center** — 100% Complete  
 - ✅ **Phase 3C: Minimalist Client Portal & Bi-Directional Delegation Sync** — 100% Complete  
 - ✅ **Phase 3D: AI Reply Drafting, Natural Language Inbox Q&A & Live Email Simulator** — 100% Complete  
 - ✅ **High-Craft UI Overhaul: Obsidian Glass / Linear / Superhuman Visual Sync** — 100% Complete & Verified  
+- ✅ **De-Congestion & Editorial Callout Overhaul** — 100% Complete & Verified  
+- ✅ **Automated 1080p Video Walkthrough with Voiceover & Presenter HUD** — Generated & Streamable  
 **Overall Project Status:** Ready for Production / Hackathon Demonstrations
+
+---
+
+## ✅ Completed: De-Congestion & Editorial Callout Overhaul
+
+### 1. Key Improvements
+- Replaced bulky amber warning alert boxes in `AITriagePanel.jsx` with an inline `.callout-inline` card featuring a subtle glowing amber dot.
+- Replaced cramped 2-line KPI boxes in `DashboardMetricsStrip.jsx` with single-line horizontal telemetry pills (`PA Action 2`, `Executive 2`, `Review 1`, `Waiting 0`).
+- Fixed Meetings popover clipping by anchoring it downward (`top-full mt-2 z-50`).
+- De-congested `ThreadListItem.jsx` with generous vertical padding (`py-4`), active left selection bar, single-badge metadata, and airy 1-line summaries.
+- Replaced cramped Pane 3 layout in `ThreadInspector.jsx` with a single unified, generous scroll container (`px-7 py-6 pb-16`) where `AIReplyComposer` docks naturally at the bottom without crowding conversation history.
+- Re-recorded and multiplexed the complete 1080p product tour video (`videos/Aegis_Mail_Product_Tour.mp4`) with synchronized speech narration.
 
 ---
 

@@ -11,3 +11,7 @@ dist-ssr/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+videos/raw/
+videos/audio/
+videos/*.wav
+
