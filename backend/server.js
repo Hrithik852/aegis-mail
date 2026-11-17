@@ -5,8 +5,11 @@ const env = require('./src/config/env.config');
 
 const startServer = async () => {
   await connectDB();
-  app.listen(env.PORT, () => {
-    console.log(`🚀 Server running in ${env.NODE_ENV} mode on http://localhost:${env.PORT}`);
+  const PORT = parseInt(env.PORT, 10) || 5000;
+  const HOST = '0.0.0.0';
+
+  app.listen(PORT, HOST, () => {
+    console.log(`🚀 Server running in ${env.NODE_ENV} mode on http://${HOST}:${PORT}`);
   });
 };
 

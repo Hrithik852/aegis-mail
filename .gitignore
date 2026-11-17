@@ -1,16 +1,31 @@
+# Dependencies
 node_modules/
 */node_modules/
 */*/node_modules/
+
+# Production builds
 dist/
 dist-ssr/
-*.local
+frontend/dist/
+
+# Environment files
 .env
+.env*.local
+*.local
+!*.env.example
+
+# OS & Editor files
 .DS_Store
 .idea/
 .vscode/
+
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
+
+# Media / Generated scripts assets
 videos/raw/
 videos/audio/
 videos/*.wav

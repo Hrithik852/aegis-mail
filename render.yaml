@@ -1,0 +1,52 @@
+# Render Blueprint Specification (Infrastructure-as-Code)
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Backend Web Service (Node.js API)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: pa-email-dashboard-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGO_URI
+        sync: false # Provide your MongoDB Atlas connection string in Render Dashboard
+      - key: JWT_SECRET
+        generateValue: true # Render automatically generates a secure cryptographic key
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: GEMINI_API_KEY
+        sync: false # Optional: Enter your Google Gemini API key for AI triage
+      - key: CLIENT_ORIGIN
+        value: "*" # Automatically permits your frontend onrender.com domain and localhost
+
+  # ---------------------------------------------------------------------------
+  # 2. Frontend Static Site (React Vite SPA)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: pa-email-dashboard-web
+    runtime: static
+    plan: free
+    region: oregon
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false # Set to your backend API URL, e.g.: https://pa-email-dashboard-api.onrender.com/api/v1
