@@ -25,8 +25,7 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
-# Media / Generated scripts assets
+# Media / Generated assets
 videos/raw/
 videos/audio/
 videos/*.wav
-

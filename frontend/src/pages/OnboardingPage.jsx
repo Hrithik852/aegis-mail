@@ -1,223 +1,442 @@
 import React, { useState } from 'react';
-import { Sparkles, Rocket, MailCheck, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  CornerUpRight,
+  Lock,
+  Mail,
+  Terminal,
+  User,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ResponsibilityBadge } from '../components/ui/ResponsibilityBadge';
+import { apiRequest } from '../services/api.client';
 
 export function OnboardingPage() {
-  const { register, login, loading } = useAuth();
-  const [mode, setMode] = useState('REGISTER'); // REGISTER | LOGIN
+  const navigate = useNavigate();
+  const auth = useAuth() || {};
+
+  const [mode, setMode] = useState('register'); // 'register' | 'login'
   const [name, setName] = useState('Elena Rostova (Executive PA)');
   const [email, setEmail] = useState('elena.pa@apexventures.io');
-  const [password, setPassword] = useState('demo1234');
+  const [password, setPassword] = useState('password123');
+  const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      if (mode === 'REGISTER') {
-        await register({ name, email, password, role: 'ASSISTANT', seedSampleInbox: true });
-      } else {
-        await login({ email, password });
-      }
-    } catch (err) {
-      setError(err.message);
+  // Safely synchronizes session across any AuthContext implementation
+  const finalizeSession = (res) => {
+    const payload = res?.data || res;
+    const token = payload?.token || res?.token;
+    const user = payload?.user || res?.user;
+
+    if (token) {
+      localStorage.setItem('pa_token', token);
+      localStorage.setItem('token', token);
+      localStorage.setItem('aegis_token', token);
     }
+    if (user) {
+      localStorage.setItem('pa_user', JSON.stringify(user));
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('aegis_user', JSON.stringify(user));
+    }
+
+    if (typeof auth.saveSession === 'function' && token && user) {
+      auth.saveSession({ token, user, connectedAccounts: payload?.connectedAccounts });
+    } else if (typeof auth.setSession === 'function') {
+      auth.setSession(token, user);
+    } else if (typeof auth.setUser === 'function') {
+      auth.setUser(user);
+    }
+
+    const targetRole = user?.activeRole || user?.role || 'ASSISTANT';
+    const targetPath = targetRole === 'CLIENT' ? '/client' : '/dashboard';
+    navigate(targetPath, { replace: true });
   };
 
   const handleInstantDemo = async () => {
+    setDemoLoading(true);
     setError(null);
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+
     try {
-      await register({
-        name: 'Elena Rostova (Senior PA)',
-        email: `elena.demo.${randomSuffix}@apexventures.io`,
-        password: 'demoPassword123',
-        role: 'ASSISTANT',
-        seedSampleInbox: true,
-      });
+      if (typeof auth.launchDemo === 'function') {
+        await auth.launchDemo();
+        navigate('/dashboard', { replace: true });
+        return;
+      }
+
+      const randSuffix = Math.floor(1000 + Math.random() * 9000);
+      const demoEmail = `elena.demo.${randSuffix}@apexventures.io`;
+
+      let res;
+      if (typeof auth.register === 'function') {
+        res = await auth.register({
+          name: 'Elena Rostova',
+          email: demoEmail,
+          password: 'DemoPassword123!',
+          role: 'ASSISTANT',
+          seedSampleInbox: true,
+        });
+      } else {
+        res = await apiRequest('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'Elena Rostova',
+            email: demoEmail,
+            password: 'DemoPassword123!',
+            role: 'ASSISTANT',
+            seedSampleInbox: true,
+          }),
+        });
+      }
+
+      finalizeSession(res);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Failed to provision instant demo workspace.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      let res;
+      if (mode === 'register') {
+        const payload = {
+          name,
+          email,
+          password,
+          role: 'ASSISTANT',
+          seedSampleInbox: true,
+        };
+        if (typeof auth.register === 'function') {
+          res = await auth.register(payload);
+        } else {
+          res = await apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        }
+      } else {
+        const payload = { email, password };
+        if (typeof auth.login === 'function') {
+          res = await auth.login(payload);
+        } else {
+          res = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        }
+      }
+
+      finalizeSession(res);
+    } catch (err) {
+      setError(err.message || 'Authentication failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Column: Product Vision & AI Triage Preview */}
-      <div className="lg:col-span-5 bg-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-medium mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI-Powered Executive Email Delegation</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white leading-tight">
-            Never wonder who needs to reply to an email again.
-          </h1>
-          <p className="text-slate-400 text-sm mt-4 leading-relaxed">
-            Built for Personal Assistants and their Clients. AI automatically classifies incoming threads by reply responsibility and shields your client from inbox noise.
-          </p>
-        </div>
-
-        {/* Live Visual Preview Card */}
-        <div className="my-8 bg-slate-800/90 border border-slate-700 rounded-xl p-4 space-y-3 shadow-lg">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            Automatic AI Responsibility Triage
-          </div>
-          <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-700/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-white">Sarah Chen (Sequoia)</span>
-              <ResponsibilityBadge responsibility="CLIENT_TO_REPLY" />
-            </div>
-            <p className="text-xs text-slate-300 font-medium">Series B Term Sheet — Board Seat Clause</p>
-            <p className="text-xs text-slate-400">
-              ✨ AI: Requires CEO governance sign-off; surfaced in Minimalist Client Portal.
-            </p>
-          </div>
-
-          <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-700/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-white">Marcus Vance</span>
-              <ResponsibilityBadge responsibility="ASSISTANT_TO_REPLY" />
-            </div>
-            <p className="text-xs text-slate-300 font-medium">Rescheduling Q4 Advisory Sync</p>
-            <p className="text-xs text-slate-400">
-              ✨ AI: Routine calendar scheduling; assigned to Personal Assistant.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-6 text-xs text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <MailCheck className="w-4 h-4 text-emerald-400" /> Gmail & Outlook Sync
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Shield className="w-4 h-4 text-indigo-400" /> Human-Approved AI Replies
-          </span>
-        </div>
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between relative overflow-hidden selection:bg-indigo-500/30">
+      {/* Subtle Ambient Radial Glow */}
+      <div className="pointer-events-none fixed inset-0">
+        <div className="absolute -top-48 left-1/4 w-[650px] h-[420px] bg-indigo-500/[0.07] blur-[140px] rounded-full" />
+        <div className="absolute bottom-0 right-1/4 w-[520px] h-[360px] bg-emerald-500/[0.04] blur-[140px] rounded-full" />
       </div>
 
-      {/* Right Column: Onboarding Auth + 1-Click Demo Workspace */}
-      <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-12">
-        <div className="max-w-md w-full space-y-6">
-          {/* Instant Demo CTA */}
-          <div className="bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
+      {/* Minimalist Top Header */}
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-[#121217] border border-white/[0.1] flex items-center justify-center shadow-inner">
+            <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+          </div>
+          <span className="font-semibold tracking-[-0.02em] text-sm text-zinc-100">
+            Aegis.mail
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.07] text-zinc-400">
+            v2.5
+          </span>
+        </div>
+
+        <div className="hidden sm:flex items-center gap-2 text-xs text-zinc-500 font-mono">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+          <span>Gemini 2.5 Flash Triage Engine</span>
+        </div>
+      </header>
+
+      {/* Main Content Split */}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        {/* Left Column: Editorial Value Prop & Live Dossier Cards (7 Cols) */}
+        <div className="lg:col-span-7 space-y-8">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-zinc-300 text-xs">
+              <Sparkles className="w-3 h-3 text-indigo-400" />
+              <span>AI-Powered Executive Email Delegation</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-zinc-100 leading-[1.08]">
+              Never wonder who needs to reply to an email again.
+            </h1>
+
+            <p className="text-sm sm:text-[15px] text-zinc-400 leading-relaxed max-w-xl">
+              Built for Personal Assistants and their Executives. Aegis automatically classifies incoming threads by reply responsibility, extracts calendar invites, and shields the client from inbox noise.
+            </p>
+          </div>
+
+          {/* Live Dossier Telemetry Preview */}
+          <div className="space-y-3 max-w-xl">
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 px-1">
+              <span>Automatic AI Responsibility Triage</span>
+              <span>Structured JSON Schema</span>
+            </div>
+
+            {/* Preview Card 1: Executive Decision */}
+            <div className="surface-card rounded-xl p-4 relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-[10px] font-semibold text-zinc-300">
+                    S
+                  </div>
+                  <span className="text-xs font-medium text-zinc-200">
+                    Sarah Chen (Sequoia)
+                  </span>
+                  <span className="font-mono text-[11px] text-zinc-500">• Nov 18</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] text-zinc-500 px-1.5 py-0.5 rounded bg-white/[0.03]">
+                    AI 96%
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/[0.08] border border-amber-400/20 text-amber-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+                    Executive Decision
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-[13px] font-semibold text-zinc-100 mb-2">
+                Series B Term Sheet — Board Seat Clause
+              </div>
+
+              <div className="callout-inline px-3 py-1.5 flex items-center gap-2 text-xs text-amber-200/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                <span>
+                  Requires CEO governance sign-off; surfaced in Minimalist Client Portal.
+                </span>
+              </div>
+            </div>
+
+            {/* Preview Card 2: PA Action */}
+            <div className="surface-card rounded-xl p-4 opacity-90">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-[10px] font-semibold text-zinc-300">
+                    M
+                  </div>
+                  <span className="text-xs font-medium text-zinc-300">
+                    Marcus Vance
+                  </span>
+                  <span className="font-mono text-[11px] text-zinc-500">• Nov 18</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] text-zinc-500 px-1.5 py-0.5 rounded bg-white/[0.03]">
+                    AI 94%
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-400/[0.08] border border-indigo-400/20 text-indigo-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                    PA Action
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-[13px] font-medium text-zinc-200 mb-1">
+                Rescheduling Q4 Advisory Sync
+              </div>
+
+              <p className="text-xs text-zinc-500">
+                Routine calendar scheduling extracted; assigned to Personal Assistant with 1-click AI draft.
+              </p>
+            </div>
+          </div>
+
+          {/* Architectural Footnotes */}
+          <div className="flex flex-wrap items-center gap-6 pt-1 text-xs text-zinc-500">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+              Human-Approved AI Replies
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CornerUpRight className="w-3.5 h-3.5 text-emerald-400" />
+              Bi-Directional PA ↔ Executive Handoff
+            </span>
+          </div>
+        </div>
+
+        {/* Right Column: Unified Obsidian Auth & Instant Demo Surface (5 Cols) */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl bg-[#111115]/95 border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden">
+            {/* Top Sandbox Launcher */}
+            <div className="p-6 bg-gradient-to-b from-indigo-500/[0.08] to-transparent border-b border-white/[0.06]">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-400 font-medium">
                   Evaluating the Prototype?
-                </h2>
-                <p className="text-xs text-indigo-700 dark:text-indigo-300 mt-1">
-                  Launch a pre-configured Assistant + Client workspace with connected Gmail and realistic executive email threads in one click.
-                </p>
+                </span>
+                <span className="font-mono text-[10px] text-zinc-500">
+                  1-Click Sandbox
+                </span>
               </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleInstantDemo}
-              disabled={loading}
-              className="mt-4 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50"
-            >
-              <Rocket className="w-4 h-4" />
-              <span>{loading ? 'Provisioning Demo Workspace...' : 'Launch Instant Demo Workspace'}</span>
-            </button>
-          </div>
+              <p className="text-xs text-zinc-400 leading-relaxed mb-4">
+                Launch a pre-configured Assistant + Client workspace with connected Gmail and realistic executive email threads.
+              </p>
 
-          <div className="relative flex py-1 items-center">
-            <div className="grow border-t border-slate-200 dark:border-slate-800" />
-            <span className="shrink mx-4 text-xs text-slate-400 uppercase">Or Sign In / Sign Up</span>
-            <div className="grow border-t border-slate-200 dark:border-slate-800" />
-          </div>
-
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
-          >
-            <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-medium">
               <button
                 type="button"
-                onClick={() => setMode('REGISTER')}
-                className={`flex-1 py-1.5 rounded-md transition ${
-                  mode === 'REGISTER'
-                    ? 'bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white'
-                    : 'text-slate-500'
-                }`}
+                onClick={handleInstantDemo}
+                disabled={demoLoading || loading}
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-sm flex items-center justify-between transition disabled:opacity-50 cursor-pointer group"
               >
-                Create Account
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('LOGIN')}
-                className={`flex-1 py-1.5 rounded-md transition ${
-                  mode === 'LOGIN'
-                    ? 'bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white'
-                    : 'text-slate-500'
-                }`}
-              >
-                Sign In
+                <span className="inline-flex items-center gap-2">
+                  <Zap className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />
+                  <span>
+                    {demoLoading
+                      ? 'Provisioning Demo Workspace...'
+                      : 'Launch Instant Demo Workspace'}
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-900/10 text-zinc-700 group-hover:translate-x-0.5 transition-transform">
+                  Enter ↵
+                </span>
               </button>
             </div>
 
-            {error && (
-              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                {error}
+            {/* Bottom Credentials Section */}
+            <div className="p-6">
+              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#09090b] border border-white/[0.06] mb-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('register');
+                    setError(null);
+                  }}
+                  className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                    mode === 'register'
+                      ? 'bg-zinc-800/90 text-zinc-100 border border-white/[0.08]'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  Create Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError(null);
+                  }}
+                  className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                    mode === 'login'
+                      ? 'bg-zinc-800/90 text-zinc-100 border border-white/[0.08]'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  Sign In
+                </button>
               </div>
-            )}
 
-            {mode === 'REGISTER' && (
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-            )}
+              {error && (
+                <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+                  {error}
+                </div>
+              )}
 
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {mode === 'register' && (
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                      Your Name
+                    </label>
+                    <div className="relative">
+                      <User className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Elena Rostova (Executive PA)"
+                        className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="elena.pa@apexventures.io"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || demoLoading}
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.09] text-zinc-200 border border-white/[0.09] flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer mt-2"
+                >
+                  <span>
+                    {loading
+                      ? 'Authenticating...'
+                      : mode === 'register'
+                      ? 'Create Assistant Workspace'
+                      : 'Sign In to Workspace'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
+                </button>
+              </form>
             </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white font-semibold text-xs transition disabled:opacity-50"
-            >
-              {loading
-                ? 'Loading...'
-                : mode === 'REGISTER'
-                ? 'Create Assistant Workspace'
-                : 'Sign In to Dashboard'}
-            </button>
-          </form>
+          </div>
         </div>
-      </div>
+      </main>
+
+      {/* Subtle Architectural Footer */}
+      <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 py-4 border-t border-white/[0.05] flex flex-wrap items-center justify-between text-[11px] text-zinc-600 font-mono">
+        <span>AEGIS EXECUTIVE SYSTEMS</span>
+        <span>INSTANT ROLE SWITCHING • PA ↔ CLIENT</span>
+      </footer>
     </div>
   );
 }
+
+export default OnboardingPage;
