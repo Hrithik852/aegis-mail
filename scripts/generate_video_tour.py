@@ -289,39 +289,39 @@ def update_hud(page, scene_idx, scene):
 # Detailed, natural scene actions
 def run_scene_1(page, cursor, duration):
     cursor.init()
-    # 1. Hover over the hero headline
-    cursor.move_to(500, 360, duration=0.4)
-    page.wait_for_timeout(1800)
+    # 1. Hover over the hero headline (0 - 4s)
+    cursor.move_to(500, 360, duration=0.45)
+    page.wait_for_timeout(3500)
     
-    # 2. Glide down to Sarah Chen's Sequoia live preview card and hover on Executive Decision badge
+    # 2. Glide down to Sarah Chen's Sequoia live preview card and hover on Executive Decision badge (4 - 11s)
     sarah = page.query_selector('text=Sarah Chen')
     if sarah:
         box = sarah.bounding_box()
-        cursor.move_to(box['x'] + 80, box['y'] + 10, duration=0.35)
+        cursor.move_to(box['x'] + 80, box['y'] + 10, duration=0.4)
     else:
-        cursor.move_to(450, 570, duration=0.35)
-    page.wait_for_timeout(2500)
+        cursor.move_to(450, 570, duration=0.4)
+    page.wait_for_timeout(5500)
 
-    # 3. Glide down to Marcus Vance live preview card and hover on PA Action badge
+    # 3. Glide down to Marcus Vance live preview card and hover on PA Action badge (11 - 17s)
     marcus = page.query_selector('text=Marcus Vance')
     if marcus:
         box = marcus.bounding_box()
-        cursor.move_to(box['x'] + 80, box['y'] + 10, duration=0.3)
+        cursor.move_to(box['x'] + 80, box['y'] + 10, duration=0.35)
     else:
-        cursor.move_to(450, 700, duration=0.3)
-    page.wait_for_timeout(2200)
+        cursor.move_to(450, 700, duration=0.35)
+    page.wait_for_timeout(5000)
 
-    # 4. Glide over to the Instant Demo Button in the right column
+    # 4. Glide over to the Instant Demo Button in the right column (17 - 21s)
     demo_btn = page.query_selector('button:has-text("Launch Instant Demo Workspace")')
     if demo_btn:
         box = demo_btn.bounding_box()
-        cursor.move_to(box['x'] + box['width']/2, box['y'] + box['height']/2, duration=0.4)
-        page.wait_for_timeout(800)
+        cursor.move_to(box['x'] + box['width']/2, box['y'] + box['height']/2, duration=0.45)
+        page.wait_for_timeout(1800)
         cursor.click_at(box['x'] + box['width']/2, box['y'] + box['height']/2)
     else:
         cursor.click_element('text=Launch Instant Demo Workspace')
     
-    # 5. Wait for transition to dashboard
+    # 5. Wait for transition to dashboard (21 - 27s)
     try:
         page.wait_for_url('**/dashboard', timeout=6000)
     except:
@@ -329,12 +329,12 @@ def run_scene_1(page, cursor, duration):
         
     cursor.init()
     cursor.move_to(550, 320, duration=0.35)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(2000)
 
 def run_scene_2(page, cursor, duration):
     cursor.init()
     queues = ['PA to Reply', 'Client to Reply', 'Needs Review', 'All Inbox']
-    step_time = (duration - 1.0) / len(queues)
+    step_time = max(1.5, (duration - 1.0) / len(queues))
     for name in queues:
         cursor.click_element(f'button:has-text("{name}")')
         page.wait_for_timeout(int(step_time * 1000))
@@ -349,16 +349,15 @@ def run_scene_3(page, cursor, duration):
     page.wait_for_timeout(int(duration * 0.25 * 1000))
     # Close Meetings popover
     cursor.click_element('button:has-text("Meetings")')
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(500)
     # Select first thread in list
     cursor.click_element('div.cursor-pointer')
-    page.wait_for_timeout(500)
+    page.wait_for_timeout(600)
     # Hover over Confidence Meter and amber bottleneck callout
     cursor.move_to(1100, 150, duration=0.3)
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(700)
     cursor.move_to(1100, 260, duration=0.3)
-    remaining = max(0.4, duration * 0.2)
-    page.wait_for_timeout(int(remaining * 1000))
+    page.wait_for_timeout(800)
 
 def run_scene_4(page, cursor, duration):
     cursor.init()
@@ -367,9 +366,9 @@ def run_scene_4(page, cursor, duration):
     page.wait_for_timeout(800)
     # Click tone pills
     cursor.click_element('button:has-text("Warm & Diplomatic")')
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(1000)
     cursor.click_element('button:has-text("Concise Executive")')
-    page.wait_for_timeout(800)
+    page.wait_for_timeout(1000)
     # Open Ask AI Copilot drawer
     cursor.click_element('button:has-text("Ask AI")')
     page.wait_for_timeout(int(duration * 0.35 * 1000))
@@ -379,62 +378,57 @@ def run_scene_4(page, cursor, duration):
         cursor.click_element('button[aria-label="Close Ask AI Drawer"]')
     else:
         cursor.click_at(960, 540)
-    remaining = max(0.4, duration * 0.15)
-    page.wait_for_timeout(int(remaining * 1000))
+    page.wait_for_timeout(800)
 
 def run_scene_5(page, cursor, duration):
     cursor.init()
     # Switch role to Executive View
     cursor.click_element('button:has-text("Executive View")')
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(2200)
     # Hover over Executive Briefing header and high-leverage counters
     cursor.move_to(800, 180, duration=0.4)
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(1800)
     cursor.move_to(950, 230, duration=0.4)
     page.wait_for_timeout(int(duration * 0.4 * 1000))
-    remaining = max(0.4, duration * 0.2)
-    page.wait_for_timeout(int(remaining * 1000))
 
 def run_scene_6(page, cursor, duration):
     cursor.init()
     # Scroll down to decision card
     page.evaluate("window.scrollBy({top: 140, behavior: 'smooth'})")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(800)
     # Highlight the amber bottleneck reason
     cursor.move_to(700, 360, duration=0.4)
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(1500)
     # Click Delegate to Assistant button
     delegate_btn = page.query_selector('button:has-text("Delegate to Assistant")')
     if delegate_btn:
         cursor.click_element('button:has-text("Delegate to Assistant")')
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(1200)
         # Click quick direction chip
         chip = page.query_selector('button:has-text("Approve & confirm time")')
         if chip:
             cursor.click_element('button:has-text("Approve & confirm time")')
-            page.wait_for_timeout(900)
+            page.wait_for_timeout(1000)
         # Click Hand Off to Assistant button
         submit_btn = page.query_selector('button:has-text("Hand Off to PA")') or page.query_selector('button:has-text("Hand Off to Assistant")')
         if submit_btn:
             cursor.click_element('button:has-text("Hand Off to PA")') or cursor.click_element('button:has-text("Hand Off to Assistant")')
-    remaining = max(0.5, duration - 6.0)
-    page.wait_for_timeout(int(remaining * 1000))
+    page.wait_for_timeout(1000)
 
 def run_scene_7(page, cursor, duration):
     cursor.init()
     # Switch back to Assistant View
     cursor.click_element('button:has-text("Assistant View")')
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(2200)
     # Select Client to Reply queue
     cursor.click_element('button:has-text("Client to Reply")')
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(800)
     # Select the first thread
     cursor.click_element('div.cursor-pointer')
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(1200)
     # Smooth center glide for outro
     cursor.move_to(960, 540, duration=0.5)
-    remaining = max(0.4, duration - 4.2)
-    page.wait_for_timeout(int(remaining * 1000))
+    page.wait_for_timeout(2000)
 
 RUNNERS = {
     "run_scene_1": run_scene_1,
@@ -473,7 +467,7 @@ def main():
         wav_files.append(out_wav)
         print(f"  -> Duration: {dur:.2f}s", flush=True)
 
-    # 0.4s silence gap between scenes
+    # 0.40s silence gap between scenes
     total_audio_time = sum(durations) + len(durations) * 0.40
     print(f"\nTotal narration duration: {total_audio_time:.2f}s ({total_audio_time/60:.2f} min)", flush=True)
 
@@ -514,11 +508,18 @@ def main():
             scene_dur = durations[idx] + 0.40
             print(f"Executing {scene['id']}: '{scene['title']}' ({scene_dur:.1f}s)...", flush=True)
             update_hud(page, idx, scene)
+            
+            # Guarantee scene runs for the full duration
+            t0 = time.time()
             runner_fn = RUNNERS[scene["run"]]
             runner_fn(page, cursor, scene_dur)
+            elapsed = time.time() - t0
+            rem = scene_dur - elapsed
+            if rem > 0:
+                page.wait_for_timeout(int(rem * 1000))
 
         print("Finishing recording...", flush=True)
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(800)
         context.close()
         video_raw_path = page.video.path()
         browser.close()
