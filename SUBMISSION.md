@@ -3,7 +3,7 @@
 > **Candidate:** Hrithik Suresh  
 > **Role Applied For:** AI Full-Stack Engineer Intern  
 > **Project:** Aegis Mail — AI Executive Email Management & Delegation Engine  
-> **Repository:** [https://github.com/Hrithik852/aegis-mail](https://github.com/Hrithik852/aegis-mail)  
+ 
 > **Live Prototype:** [https://aegis-mail-4inv.onrender.com](https://aegis-mail-4inv.onrender.com)  
 > **Local 2-Min Demo Video:** [videos/Aegis_Mail_Product_Tour.mp4](videos/Aegis_Mail_Product_Tour.mp4)
 
