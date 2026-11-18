@@ -86,6 +86,7 @@ export function DashboardMetricsStrip({
       <div className="relative shrink-0">
         <button
           type="button"
+          aria-label="Meetings"
           onClick={() => setShowMeetings((prev) => !prev)}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
             showMeetings
