@@ -152,7 +152,7 @@ export function OnboardingPage() {
       </div>
 
       {/* Minimalist Top Header */}
-      <header className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex items-center justify-between safe-top">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[#121217] border border-white/[0.1] flex items-center justify-center shadow-inner">
             <Terminal className="w-3.5 h-3.5 text-indigo-400" />
@@ -172,7 +172,7 @@ export function OnboardingPage() {
       </header>
 
       {/* Main Content Split */}
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Column: Editorial Value Prop & Live Dossier Cards (7 Cols) */}
         <div className="lg:col-span-7 space-y-8">
           <div className="space-y-4">
@@ -431,7 +431,7 @@ export function OnboardingPage() {
       </main>
 
       {/* Subtle Architectural Footer */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 py-4 border-t border-white/[0.05] flex flex-wrap items-center justify-between text-[11px] text-zinc-600 font-mono">
+      <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 border-t border-white/[0.05] flex flex-wrap items-center justify-between text-[11px] text-zinc-600 font-mono safe-bottom">
         <span>AEGIS EXECUTIVE SYSTEMS</span>
         <span>INSTANT ROLE SWITCHING • PA ↔ CLIENT</span>
       </footer>

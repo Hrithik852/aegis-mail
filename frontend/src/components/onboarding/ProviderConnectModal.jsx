@@ -38,12 +38,12 @@ export function ProviderConnectModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 safe-top safe-bottom"
       role="dialog"
       aria-modal="true"
       aria-labelledby="connect-modal-title"
     >
-      <div className="bg-[#101014] border border-white/[0.12] rounded-2xl max-w-md w-full p-6 shadow-2xl text-zinc-100">
+      <div className="bg-[#101014] border border-white/[0.12] rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl text-zinc-100 max-h-[92dvh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">

@@ -100,13 +100,13 @@ export function ClientPortalPage({ onOpenConnectModal }) {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 surface-glass flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-zinc-100 text-xs font-medium shadow-2xl">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toast}</span>
+        <div className="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 z-50 surface-glass flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-zinc-100 text-xs font-medium shadow-2xl safe-bottom max-w-md sm:ml-auto">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="truncate">{toast}</span>
         </div>
       )}
 
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 safe-bottom">
         <ClientWelcomeHeader
           userName={user?.name || 'Elena'}
           needInputCount={stats.needInputCount}

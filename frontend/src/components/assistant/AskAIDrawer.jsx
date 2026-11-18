@@ -52,26 +52,26 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-md bg-[#0c0c0f] h-full shadow-2xl border-l border-white/[0.08] flex flex-col">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+      <div className="relative w-full sm:max-w-md md:max-w-lg bg-[#0c0c0f] h-[100dvh] shadow-2xl border-l border-white/[0.08] flex flex-col safe-top safe-bottom">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-zinc-100">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-zinc-100 truncate">
                 Ask Inbox Copilot
               </h2>
-              <p className="font-mono text-[10px] text-zinc-500">
+              <p className="font-mono text-[10px] text-zinc-500 truncate">
                 Natural language Q&A across all triaged threads
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04] cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] transition cursor-pointer shrink-0"
             aria-label="Close Ask AI Drawer"
           >
             <X className="w-4 h-4" />
@@ -79,7 +79,7 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
         </div>
 
         {/* Chat Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
           {history.length === 0 && (
             <div className="space-y-2">
               <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-500">
@@ -149,19 +149,19 @@ export function AskAIDrawer({ isOpen, onClose, onSelectThread }) {
             e.preventDefault();
             handleAsk();
           }}
-          className="p-4 border-t border-white/[0.07] flex items-center gap-2"
+          className="p-3 sm:p-4 border-t border-white/[0.07] flex items-center gap-2 safe-bottom shrink-0 bg-[#0c0c0f]"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask anything about your inbox..."
-            className="flex-1 rounded-xl border border-white/[0.09] bg-zinc-950/80 px-3.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+            className="flex-1 rounded-xl border border-white/[0.09] bg-zinc-950/80 px-3.5 py-2 sm:py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500 min-h-[40px] sm:min-h-0"
           />
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 cursor-pointer"
+            className="p-2 sm:p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0"
             aria-label="Send question"
           >
             <Send className="w-4 h-4" />

@@ -39,25 +39,25 @@ export function ClientThreadDrawer({ threadId, onClose }) {
   const messages = detail?.messages || thread?.messages || [];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-2xl bg-[#0c0c0f] h-full shadow-2xl border-l border-white/[0.08] flex flex-col">
-        <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-zinc-100 font-medium text-sm">
-            <Mail className="w-4 h-4 text-indigo-400" />
-            <span className="truncate max-w-md">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+      <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-[#0c0c0f] h-[100dvh] shadow-2xl border-l border-white/[0.08] flex flex-col safe-top safe-bottom">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 text-zinc-100 font-medium text-sm min-w-0">
+            <Mail className="w-4 h-4 text-indigo-400 shrink-0" />
+            <span className="truncate">
               {thread?.subject || 'Original Thread History'}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.05] cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition cursor-pointer shrink-0"
             aria-label="Close drawer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6">
           {loading && (
             <div className="font-mono text-xs text-zinc-500 animate-pulse">
               Loading full conversation timeline...
