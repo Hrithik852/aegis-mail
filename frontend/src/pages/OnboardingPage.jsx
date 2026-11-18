@@ -144,11 +144,11 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between relative overflow-hidden selection:bg-indigo-500/30">
+    <div className="min-h-[100dvh] bg-[#09090b] text-zinc-100 flex flex-col justify-between relative overflow-x-hidden selection:bg-indigo-500/30">
       {/* Subtle Ambient Radial Glow */}
-      <div className="pointer-events-none fixed inset-0">
-        <div className="absolute -top-48 left-1/4 w-[650px] h-[420px] bg-indigo-500/[0.07] blur-[140px] rounded-full" />
-        <div className="absolute bottom-0 right-1/4 w-[520px] h-[360px] bg-emerald-500/[0.04] blur-[140px] rounded-full" />
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-48 left-1/4 w-[320px] sm:w-[650px] h-[240px] sm:h-[420px] bg-indigo-500/[0.07] blur-[100px] sm:blur-[140px] rounded-full" />
+        <div className="absolute bottom-0 right-1/4 w-[260px] sm:w-[520px] h-[180px] sm:h-[360px] bg-emerald-500/[0.04] blur-[100px] sm:blur-[140px] rounded-full" />
       </div>
 
       {/* Minimalist Top Header */}
@@ -174,24 +174,24 @@ export function OnboardingPage() {
       {/* Main Content Split */}
       <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Column: Editorial Value Prop & Live Dossier Cards (7 Cols) */}
-        <div className="lg:col-span-7 space-y-8">
-          <div className="space-y-4">
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
+          <div className="space-y-3 sm:space-y-4">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-zinc-300 text-xs">
-              <Sparkles className="w-3 h-3 text-indigo-400" />
+              <Sparkles className="w-3 h-3 text-indigo-400 shrink-0" />
               <span>AI-Powered Executive Email Delegation</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-zinc-100 leading-[1.08]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.035em] text-zinc-100 leading-[1.15] sm:leading-[1.08] break-words">
               Never wonder who needs to reply to an email again.
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-zinc-400 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-[15px] text-zinc-400 leading-relaxed max-w-xl">
               Built for Personal Assistants and their Executives. Aegis automatically classifies incoming threads by reply responsibility, extracts calendar invites, and shields the client from inbox noise.
             </p>
           </div>
 
-          {/* Live Dossier Telemetry Preview */}
-          <div className="space-y-3 max-w-xl">
+          {/* Live Dossier Telemetry Preview - visible on lg+; hidden below lg so form stays immediately accessible without deep scrolling */}
+          <div className="hidden lg:block space-y-3 max-w-xl">
             <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 px-1">
               <span>Automatic AI Responsibility Triage</span>
               <span>Structured JSON Schema</span>
@@ -268,7 +268,7 @@ export function OnboardingPage() {
           </div>
 
           {/* Architectural Footnotes */}
-          <div className="flex flex-wrap items-center gap-6 pt-1 text-xs text-zinc-500">
+          <div className="hidden sm:flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-xs text-zinc-500">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
               Human-Approved AI Replies
@@ -281,10 +281,10 @@ export function OnboardingPage() {
         </div>
 
         {/* Right Column: Unified Obsidian Auth & Instant Demo Surface (5 Cols) */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 w-full max-w-md mx-auto lg:max-w-none">
           <div className="rounded-2xl bg-[#111115]/95 border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden">
             {/* Top Sandbox Launcher */}
-            <div className="p-6 bg-gradient-to-b from-indigo-500/[0.08] to-transparent border-b border-white/[0.06]">
+            <div className="p-4 sm:p-6 bg-gradient-to-b from-indigo-500/[0.08] to-transparent border-b border-white/[0.06]">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-400 font-medium">
                   Evaluating the Prototype?
@@ -293,7 +293,7 @@ export function OnboardingPage() {
                   1-Click Sandbox
                 </span>
               </div>
-              <p className="text-xs text-zinc-400 leading-relaxed mb-4">
+              <p className="text-xs text-zinc-400 leading-relaxed mb-3 sm:mb-4">
                 Launch a pre-configured Assistant + Client workspace with connected Gmail and realistic executive email threads.
               </p>
 
@@ -301,32 +301,32 @@ export function OnboardingPage() {
                 type="button"
                 onClick={handleInstantDemo}
                 disabled={demoLoading || loading}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-sm flex items-center justify-between transition disabled:opacity-50 cursor-pointer group"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-sm flex items-center justify-between transition disabled:opacity-50 cursor-pointer group"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Zap className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />
+                  <Zap className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600 shrink-0" />
                   <span>
                     {demoLoading
                       ? 'Provisioning Demo Workspace...'
                       : 'Launch Instant Demo Workspace'}
                   </span>
                 </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-900/10 text-zinc-700 group-hover:translate-x-0.5 transition-transform">
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-900/10 text-zinc-700 group-hover:translate-x-0.5 transition-transform hidden sm:inline">
                   Enter ↵
                 </span>
               </button>
             </div>
 
             {/* Bottom Credentials Section */}
-            <div className="p-6">
-              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#09090b] border border-white/[0.06] mb-5">
+            <div className="p-4 sm:p-6">
+              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#09090b] border border-white/[0.06] mb-5 w-full">
                 <button
                   type="button"
                   onClick={() => {
                     setMode('register');
                     setError(null);
                   }}
-                  className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                  className={`min-h-[40px] py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
                     mode === 'register'
                       ? 'bg-zinc-800/90 text-zinc-100 border border-white/[0.08]'
                       : 'text-zinc-500 hover:text-zinc-300'
@@ -340,7 +340,7 @@ export function OnboardingPage() {
                     setMode('login');
                     setError(null);
                   }}
-                  className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                  className={`min-h-[40px] py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
                     mode === 'login'
                       ? 'bg-zinc-800/90 text-zinc-100 border border-white/[0.08]'
                       : 'text-zinc-500 hover:text-zinc-300'
@@ -351,7 +351,7 @@ export function OnboardingPage() {
               </div>
 
               {error && (
-                <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+                <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs break-words">
                   {error}
                 </div>
               )}
@@ -363,14 +363,17 @@ export function OnboardingPage() {
                       Your Name
                     </label>
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <User className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
+                        name="name"
+                        autoComplete="name"
+                        inputMode="text"
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Elena Rostova (Executive PA)"
-                        className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-lg bg-[#09090b] border border-white/[0.08] text-base sm:text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
                       />
                     </div>
                   </div>
@@ -381,14 +384,17 @@ export function OnboardingPage() {
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
+                      name="email"
+                      autoComplete="email"
+                      inputMode="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="elena.pa@apexventures.io"
-                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                      className="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-lg bg-[#09090b] border border-white/[0.08] text-base sm:text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
                     />
                   </div>
                 </div>
@@ -398,14 +404,16 @@ export function OnboardingPage() {
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="password"
+                      name="password"
+                      autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#09090b] border border-white/[0.08] text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
+                      className="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-lg bg-[#09090b] border border-white/[0.08] text-base sm:text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-indigo-500/60 transition"
                     />
                   </div>
                 </div>
@@ -413,7 +421,7 @@ export function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={loading || demoLoading}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.09] text-zinc-200 border border-white/[0.09] flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer mt-2"
+                  className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white/[0.07] hover:bg-white/[0.12] text-zinc-100 border border-white/[0.1] flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer mt-2"
                 >
                   <span>
                     {loading
