@@ -10,6 +10,7 @@ import {
   Calendar,
   Star,
   Plus,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -18,6 +19,7 @@ export function SegmentSidebar({
   onSelectFilter,
   metrics = {},
   onOpenConnectModal,
+  onClose,
 }) {
   const { accounts = [] } = useAuth();
 
@@ -142,6 +144,16 @@ export function SegmentSidebar({
               <div className="text-[10px] text-zinc-400 mt-0.5">Executive Suite</div>
             </div>
           </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition"
+              aria-label="Close sidebar"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Section 1: AI Responsibility Triage */}

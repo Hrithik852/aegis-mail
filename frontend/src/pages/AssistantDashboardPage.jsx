@@ -22,8 +22,12 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
   const [isImportant, setIsImportant] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAskAIOpen, setIsAskAIOpen] = useState(false);
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
+
+  // Single source of truth for mobile detail view
+  const showDetail = Boolean(selectedThreadId);
 
   // Data Hooks
   const { metrics, refreshMetrics } = useDashboardMetrics();
@@ -41,8 +45,11 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
     search: searchQuery,
   });
 
-  // Automatically select the first thread when threads load and none is selected
+  // Automatically select the first thread on desktop / tablet (md+ >= 768px)
   useEffect(() => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (isMobile) return;
+
     if (threads.length > 0 && !selectedThreadId) {
       setSelectedThreadId(threads[0]._id);
     } else if (threads.length > 0 && !threads.find((t) => t._id === selectedThreadId)) {
@@ -89,7 +96,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
+    <div className="flex flex-col h-[100dvh] bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
       {/* Global Top Evaluator Bar: Role Switcher & Account Sync */}
       <PrototypeRoleSwitcherBar
         onOpenConnectModal={onOpenConnectModal}
@@ -97,12 +104,36 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
         onSelectThread={(id) => setSelectedThreadId(id)}
         onOpenSimulateModal={() => setIsSimulateModalOpen(true)}
         onOpenAskAI={() => setIsAskAIOpen(true)}
+        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />
 
+      {/* Slide-in Sidebar Drawer for Mobile & Tablet (< lg) */}
+      {isSidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative w-72 max-w-[85vw] h-full bg-[#0c0c0f] border-r border-white/[0.08] shadow-2xl z-10 flex flex-col safe-top safe-bottom">
+            <SegmentSidebar
+              currentFilter={filter}
+              onSelectFilter={(newFilter) => {
+                setFilter(newFilter);
+                setIsSidebarOpen(false);
+              }}
+              metrics={metrics}
+              onOpenConnectModal={onOpenConnectModal}
+              onClose={() => setIsSidebarOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Main 3-Pane Responsive Layout */}
-      <div className="flex-1 grid grid-cols-12 overflow-hidden">
-        {/* PANE 1: Navigation & Segments Sidebar (col-span-2) */}
-        <div className="col-span-12 md:col-span-3 lg:col-span-2 h-full overflow-hidden border-r border-white/[0.08]">
+      <div className="flex-1 grid grid-cols-12 overflow-hidden min-h-0">
+        {/* PANE 1: Navigation & Segments Sidebar (Desktop lg+ only) */}
+        <div className="hidden lg:block lg:col-span-2 h-full overflow-hidden border-r border-white/[0.08]">
           <SegmentSidebar
             currentFilter={filter}
             onSelectFilter={setFilter}
@@ -111,14 +142,18 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
           />
         </div>
 
-        {/* PANE 2: Metrics Strip + Filterable Thread Feed (col-span-4) */}
-        <div className="col-span-12 md:col-span-4 lg:col-span-4 h-full border-r border-white/[0.08] flex flex-col bg-[#0c0c0f] overflow-hidden">
+        {/* PANE 2: Metrics Strip + Filterable Thread Feed */}
+        <div
+          className={`${
+            showDetail ? 'hidden md:flex' : 'flex'
+          } col-span-12 md:col-span-5 lg:col-span-4 h-full border-r border-white/[0.08] flex-col bg-[#0c0c0f] overflow-hidden`}
+        >
           {/* Top KPI Metrics Strip */}
           <DashboardMetricsStrip
             metrics={metrics}
             activeResponsibility={filter.responsibility}
             onFilterClick={handleMetricClick}
-            onSelectThread={setSelectedThreadId}
+            onSelectThread={(id) => setSelectedThreadId(id)}
           />
 
           {/* Filter Bar with Search & Toggles */}
@@ -135,7 +170,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
           <ThreadList
             threads={threads}
             selectedThreadId={selectedThreadId}
-            onSelectThread={setSelectedThreadId}
+            onSelectThread={(id) => setSelectedThreadId(id)}
             loading={threadsLoading}
             filterContext={
               filter.responsibility
@@ -147,8 +182,12 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
           />
         </div>
 
-        {/* PANE 3: Active Thread Inspector & AI Composer (col-span-6) */}
-        <div className="hidden md:flex md:col-span-5 lg:col-span-6 h-full flex-col bg-[#09090b] overflow-hidden">
+        {/* PANE 3: Active Thread Inspector & AI Composer */}
+        <div
+          className={`${
+            showDetail ? 'flex' : 'hidden md:flex'
+          } col-span-12 md:col-span-7 lg:col-span-6 h-full flex-col bg-[#09090b] overflow-hidden`}
+        >
           <ThreadInspector
             thread={activeThread}
             messages={activeMessages}
@@ -159,6 +198,7 @@ export function AssistantDashboardPage({ onOpenConnectModal }) {
             onToggleImportant={toggleImportant}
             onReanalyze={reanalyze}
             onThreadUpdated={handleSyncComplete}
+            onBack={() => setSelectedThreadId(null)}
           />
         </div>
       </div>

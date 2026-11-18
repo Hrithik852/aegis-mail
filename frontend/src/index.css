@@ -33,12 +33,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.011em;
+    min-height: 100dvh;
   }
 
   body {
     background-color: #09090b;
     color: #f4f4f5;
     overflow-x: hidden;
+    min-height: 100dvh;
   }
 
   code, pre, kbd, .font-mono {
@@ -102,4 +104,41 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
+}
+
+/* Safe area padding utilities for mobile notched displays */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+.safe-left {
+  padding-left: max(env(safe-area-inset-left), 0px);
+}
+.safe-right {
+  padding-right: max(env(safe-area-inset-right), 0px);
+}
+
+/* Scrollbar utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Responsive touch & shortcut adjustments for < md */
+@media (max-width: 767px) {
+  .kbd-key {
+    display: none !important;
+  }
+
+  button:not(.no-min-h),
+  [role="button"]:not(.no-min-h),
+  input[type="button"],
+  input[type="submit"] {
+    min-height: 40px;
+  }
 }

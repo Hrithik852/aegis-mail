@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, MailOpen, Mail } from 'lucide-react';
+import { Star, MailOpen, Mail, ArrowLeft } from 'lucide-react';
 import AITriagePanel from './AITriagePanel';
 import MessageTimeline from './MessageTimeline';
 import AIReplyComposer from './AIReplyComposer';
@@ -17,7 +17,8 @@ export function ThreadInspector({
   onToggleUnread,
   onReanalyze,
   isReanalyzing = false,
-  onThreadUpdated
+  onThreadUpdated,
+  onBack
 }) {
   const handleToggleStar = onToggleStar || onToggleImportant;
   const handleToggleRead = onToggleRead || onToggleUnread;
@@ -49,25 +50,37 @@ export function ThreadInspector({
   return (
     <div className="h-full flex flex-col bg-[#09090b] overflow-hidden">
       {/* Sticky Minimal Header */}
-      <header className="shrink-0 px-7 py-5 border-b border-white/[0.06] bg-[#0b0b0e]/90 backdrop-blur-md">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-lg font-semibold tracking-[-0.02em] text-zinc-100 leading-snug">
-              {thread.subject}
-            </h1>
+      <header className="shrink-0 px-4 sm:px-7 py-3.5 sm:py-5 border-b border-white/[0.06] bg-[#0b0b0e]/90 backdrop-blur-md safe-top">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          <div className="flex items-start gap-2.5 min-w-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="md:hidden mt-0.5 p-1.5 -ml-1 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition shrink-0 cursor-pointer"
+                aria-label="Back to thread list"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-semibold tracking-[-0.02em] text-zinc-100 leading-snug break-words">
+                {thread.subject}
+              </h1>
 
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {participants.map((p, idx) => (
-                <span
-                  key={p.email || idx}
-                  className="text-xs text-zinc-400 bg-white/[0.03] border border-white/[0.06] px-2 py-0.5 rounded-md"
-                >
-                  {p.name || p.email}
-                </span>
-              ))}
-              {segments.map((seg) => (
-                <SegmentChip key={seg} segment={seg} />
-              ))}
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                {participants.map((p, idx) => (
+                  <span
+                    key={p.email || idx}
+                    className="text-xs text-zinc-400 bg-white/[0.03] border border-white/[0.06] px-2 py-0.5 rounded-md truncate max-w-[180px]"
+                  >
+                    {p.name || p.email}
+                  </span>
+                ))}
+                {segments.map((seg) => (
+                  <SegmentChip key={seg} segment={seg} />
+                ))}
+              </div>
             </div>
           </div>
 
@@ -106,7 +119,7 @@ export function ThreadInspector({
       </header>
 
       {/* Single Smooth Scrollable Canvas for Triage + Messages + Reply Composer */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-7 py-6 space-y-6 pb-16">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-6 space-y-6 pb-20 safe-bottom">
         <AITriagePanel
           thread={thread}
           onClassify={onClassify}

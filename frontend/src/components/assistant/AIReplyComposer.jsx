@@ -73,14 +73,14 @@ export function AIReplyComposer({ thread, onReplySent }) {
           </h3>
         </div>
 
-        {/* Tone Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1">
+        {/* Tone Selector Pills (Scrollable horizontally without wrapping/crowding) */}
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full py-0.5">
           {TONE_OPTIONS.map((opt) => (
             <button
               key={opt.id}
               type="button"
               onClick={() => setTone(opt.id)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                 tone === opt.id
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08] border border-white/[0.06]'
@@ -143,7 +143,7 @@ export function AIReplyComposer({ thread, onReplySent }) {
           className="w-full rounded-xl border border-white/[0.09] bg-zinc-950/80 p-3 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500/60 leading-relaxed font-sans"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
             <input
               type="checkbox"
@@ -160,7 +160,7 @@ export function AIReplyComposer({ thread, onReplySent }) {
           <button
             type="submit"
             disabled={isSending || !body.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition disabled:opacity-50 cursor-pointer min-h-[40px] w-full sm:w-auto"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{isSending ? 'Sending...' : 'Send Reply'}</span>

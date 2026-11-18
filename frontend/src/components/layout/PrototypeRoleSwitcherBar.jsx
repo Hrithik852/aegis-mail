@@ -8,7 +8,8 @@ import {
   ShieldCheck,
   Briefcase,
   Terminal,
-  PlusCircle
+  PlusCircle,
+  Menu
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api.client';
@@ -20,7 +21,8 @@ export function PrototypeRoleSwitcherBar({
   onSelectThread,
   onOpenConnectModal,
   onOpenSimulateModal,
-  onOpenAskAI
+  onOpenAskAI,
+  onToggleSidebar
 }) {
   const { user, accounts, switchRole, logout } = useAuth();
   const navigate = useNavigate();
@@ -88,10 +90,22 @@ export function PrototypeRoleSwitcherBar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-13 surface-glass border-t-0 border-x-0 px-4 sm:px-6 flex items-center justify-between gap-3">
-        {/* Left: Brand Identity + Connected Account Pill */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-40 h-13 surface-glass border-t-0 border-x-0 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 safe-top">
+        {/* Left: Mobile Sidebar Hamburger + Brand Identity + Connected Account Pill */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          {onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] border border-white/[0.06] transition cursor-pointer"
+              aria-label="Open sidebar"
+              title="Open Navigation"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
             <div className="w-6 h-6 rounded-md bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
               <Terminal className="w-3.5 h-3.5" />
             </div>
@@ -120,43 +134,46 @@ export function PrototypeRoleSwitcherBar({
           )}
         </div>
 
-        {/* Center: Tactile Role Switcher (Assistant Command vs Client Portal) */}
-        <div className="flex items-center p-0.5 rounded-lg bg-zinc-950/90 border border-white/[0.08]">
+        {/* Center: Tactile Role Switcher (Compact on mobile) */}
+        <div className="flex items-center p-0.5 rounded-lg bg-zinc-950/90 border border-white/[0.08] shrink-0">
           <button
             type="button"
             onClick={() => handleRoleToggle('ASSISTANT')}
             disabled={isSwitching}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+            title="Assistant View"
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
               activeRole === 'ASSISTANT'
                 ? 'bg-zinc-800 text-zinc-100 shadow-xs border border-white/10'
                 : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Assistant View</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <span className="hidden sm:inline">Assistant View</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleRoleToggle('CLIENT')}
             disabled={isSwitching}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+            title="Executive View"
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
               activeRole === 'CLIENT'
                 ? 'bg-zinc-800 text-zinc-100 shadow-xs border border-white/10'
                 : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5 text-amber-400" />
-            <span>Executive View</span>
+            <Briefcase className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span className="hidden sm:inline">Executive View</span>
           </button>
         </div>
 
         {/* Right: Command Actions (Ask AI, Simulate Email, Sync, Logout) */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleOpenAsk}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/25 transition cursor-pointer"
+            title="Ask AI Copilot"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/25 transition cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Ask AI</span>
@@ -166,7 +183,8 @@ export function PrototypeRoleSwitcherBar({
           <button
             type="button"
             onClick={handleOpenSimulate}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition cursor-pointer"
+            title="Simulate Incoming Email"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition cursor-pointer"
           >
             <MailPlus className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden lg:inline">Simulate Email</span>

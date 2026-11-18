@@ -51,9 +51,9 @@ export function ThreadFilterBar({
         )}
       </div>
 
-      {/* Quick Filter Pills */}
-      <div className="flex items-center gap-1.5 text-xs">
-        <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1 mr-1">
+      {/* Quick Filter Pills (Horizontally scrollable on mobile) */}
+      <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar py-0.5">
+        <span className="text-[11px] text-zinc-400 font-mono flex items-center gap-1 mr-1 shrink-0">
           <Filter className="w-3 h-3 text-zinc-400" /> Filter:
         </span>
 
@@ -65,7 +65,7 @@ export function ThreadFilterBar({
               onToggleUnread(true);
             }
           }}
-          className={`px-2 py-0.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition ${
+          className={`px-2 py-0.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition shrink-0 whitespace-nowrap cursor-pointer ${
             isUnread === true
               ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-xs'
               : 'bg-white/[0.03] hover:bg-white/[0.06] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]'
@@ -83,7 +83,7 @@ export function ThreadFilterBar({
               onToggleImportant(true);
             }
           }}
-          className={`px-2 py-0.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition ${
+          className={`px-2 py-0.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition shrink-0 whitespace-nowrap cursor-pointer ${
             isImportant === true
               ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
               : 'bg-white/[0.03] hover:bg-white/[0.06] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]'
